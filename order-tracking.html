@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Order Tracking – PharmaConnect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="root.css" />
+    <style>
+      body { margin: 0; padding: 0; overflow-x: hidden; background: var(--bg-primary); color: var(--gray-900); }
+      nav { position: fixed; top: 0; left: 0; right: 0; height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 4rem; background: var(--bg-surface); border-bottom: 1px solid var(--gray-100); z-index: 100; }
+      .logo { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-heading); font-size: 1.2rem; font-weight: 700; color: var(--teal-600); text-decoration: none; }
+      .logo-icon { width: 30px; height: 30px; background: var(--teal-400); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+      .logo-icon svg { width: 16px; height: 16px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; }
+      .nav-links { display: flex; gap: 1.5rem; list-style: none; align-items: center; margin: 0; padding: 0; }
+      .nav-links a { text-decoration: none; color: var(--gray-800); font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+      .nav-links a:hover { color: var(--teal-400); }
+
+      .tracking-container { max-width: 1000px; margin: 100px auto 4rem; padding: 0 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; height: calc(100vh - 160px); }
+      
+      /* Tracking Sidebar */
+      .tracking-sidebar { background: white; border: 1px solid var(--gray-100); border-radius: 20px; padding: 2rem; display: flex; flex-direction: column; overflow-y: auto; }
+      
+      .order-header { border-bottom: 1px solid var(--gray-100); padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+      .order-id { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 700; color: var(--gray-900); }
+      .order-eta { display: flex; align-items: center; gap: 0.5rem; color: var(--amber-400); font-weight: 600; margin-top: 0.5rem; }
+      .order-eta svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+      /* Timeline */
+      .timeline { display: flex; flex-direction: column; gap: 1.5rem; position: relative; margin-bottom: 2rem; }
+      .timeline::before { content: ''; position: absolute; left: 15px; top: 10px; bottom: 10px; width: 2px; background: var(--gray-100); z-index: 0; }
+      
+      .timeline-step { display: flex; gap: 1rem; position: relative; z-index: 1; }
+      .step-indicator { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: white; border: 2px solid var(--gray-100); flex-shrink: 0; transition: all 0.3s; }
+      .timeline-step.active .step-indicator { border-color: var(--teal-400); background: var(--teal-400); color: white; }
+      .timeline-step.completed .step-indicator { border-color: var(--teal-400); background: var(--teal-50); color: var(--teal-600); }
+      
+      .step-indicator svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+      
+      .step-content { padding-top: 0.25rem; }
+      .step-title { font-weight: 600; color: var(--gray-900); font-size: 0.95rem; }
+      .step-desc { font-size: 0.85rem; color: var(--gray-800); margin-top: 0.2rem; }
+      .timeline-step.completed .step-title, .timeline-step.active .step-title { color: var(--teal-800); }
+
+      /* Delivery Agent Details */
+      .agent-card { background: var(--bg-primary); border: 1px solid var(--gray-100); border-radius: 12px; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+      .agent-info { display: flex; gap: 1rem; align-items: center; }
+      .agent-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--teal-100); display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-weight: 700; color: var(--teal-800); }
+      .agent-name { font-weight: 600; color: var(--gray-900); }
+      .agent-meta { font-size: 0.8rem; color: var(--gray-800); }
+      
+      .action-btns { display: flex; gap: 0.5rem; }
+      .icon-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--gray-100); background: white; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--gray-800); transition: all 0.2s; }
+      .icon-btn:hover { background: var(--teal-50); color: var(--teal-600); border-color: var(--teal-200); }
+      .icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+      /* Map Visual */
+      .map-container { border-radius: 20px; overflow: hidden; position: relative; border: 1px solid var(--gray-100); box-shadow: var(--shadow-sm); }
+      .mock-map { width: 100%; height: 100%; object-fit: cover; filter: sepia(10%) hue-rotate(90deg) saturate(0.8); }
+      
+      .delivery-pin { position: absolute; top: 40%; left: 45%; background: var(--teal-400); width: 36px; height: 36px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; animation: pulsePin 2s infinite; }
+      .delivery-pin svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2; }
+      
+      .home-pin { position: absolute; top: 60%; left: 30%; background: var(--gray-900); width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+
+      /* OTP Banner */
+      .otp-banner { position: absolute; top: 1.5rem; left: 50%; transform: translateX(-50%); background: white; padding: 0.75rem 1.5rem; border-radius: 100px; box-shadow: var(--shadow-md); display: flex; align-items: center; gap: 0.75rem; font-weight: 600; font-family: var(--font-heading); font-size: 0.95rem; }
+      .otp-code { background: var(--teal-50); color: var(--teal-600); padding: 0.2rem 0.6rem; border-radius: 6px; letter-spacing: 2px; }
+
+      @keyframes pulsePin { 0% { box-shadow: 0 0 0 0 rgba(29, 158, 117, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(29, 158, 117, 0); } 100% { box-shadow: 0 0 0 0 rgba(29, 158, 117, 0); } }
+
+      @media (max-width: 992px) {
+        .tracking-container { grid-template-columns: 1fr; height: auto; }
+        .map-container { height: 300px; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="homepage.html" class="logo">
+        <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+        PharmaConnect
+      </a>
+      <ul class="nav-links">
+        <li><a href="patient-dashboard.html">&larr; Back to Dashboard</a></li>
+      </ul>
+    </nav>
+
+    <div class="page-container tracking-container">
+      
+      <aside class="tracking-sidebar">
+        <div class="order-header">
+          <div class="order-id">Order #PC-98210</div>
+          <div class="order-eta">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Arriving in ~12 Mins
+          </div>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-step completed">
+            <div class="step-indicator"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="step-content">
+              <div class="step-title">Order Confirmed</div>
+              <div class="step-desc">MedPlus Pharmacy accepted your order.</div>
+            </div>
+          </div>
+          
+          <div class="timeline-step completed">
+            <div class="step-indicator"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="step-content">
+              <div class="step-title">Order Packed</div>
+              <div class="step-desc">Medicines are packed and ready for dispatch.</div>
+            </div>
+          </div>
+
+          <div class="timeline-step active">
+            <div class="step-indicator"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div class="step-content">
+              <div class="step-title">Out for Delivery</div>
+              <div class="step-desc">Agent is on the way to your location.</div>
+            </div>
+          </div>
+
+          <div class="timeline-step">
+            <div class="step-indicator"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <div class="step-content">
+              <div class="step-title">Delivered</div>
+              <div class="step-desc">Hand over the OTP to the agent securely.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="agent-card">
+          <div class="agent-info">
+            <div class="agent-avatar">RK</div>
+            <div>
+              <div class="agent-name">Rahul Kumar</div>
+              <div class="agent-meta">⭐ 4.8 Delivery Partner</div>
+            </div>
+          </div>
+          <div class="action-btns">
+            <button class="icon-btn" title="Call Agent"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 5.97 5.97l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+            <button class="icon-btn" title="Message"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="map-container">
+        <img class="mock-map" src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=80" alt="Live Map">
+        
+        <div class="otp-banner">
+          Give this PIN to the agent: <span class="otp-code">7412</span>
+        </div>
+        
+        <div class="delivery-pin"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+        <div class="home-pin"></div>
+        
+        <svg style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;">
+          <path d="M 45% 40% Q 35% 45% 30% 60%" stroke="#1d9e75" stroke-width="4" stroke-dasharray="8 8" fill="none" />
+        </svg>
+      </main>
+
+    </div>
+  </body>
+</html>

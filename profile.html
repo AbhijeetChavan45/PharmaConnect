@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Account Settings – PharmaConnect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="root.css" />
+    <style>
+      nav { position: fixed; top: 0; left: 0; right: 0; height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 4rem; background: var(--bg-surface); border-bottom: 1px solid var(--gray-100); z-index: 100; }
+      .logo { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-heading); font-size: 1.2rem; font-weight: 700; color: var(--teal-600); text-decoration: none; }
+      .logo-icon { width: 30px; height: 30px; background: var(--teal-400); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+      .logo-icon svg { width: 16px; height: 16px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; }
+      
+      .dashboard-layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; margin-top: 70px; max-width: 1200px; margin-left: auto; margin-right: auto; padding: 2rem; gap: 2rem; }
+      
+      /* Settings Menu */
+      .settings-sidebar { display: flex; flex-direction: column; gap: 0.5rem; position: sticky; top: 100px; height: fit-content; }
+      .settings-link { padding: 1rem 1.25rem; color: var(--gray-800); text-decoration: none; border-radius: 12px; font-weight: 500; font-size: 0.95rem; transition: all var(--transition-fast); display: flex; align-items: center; gap: 0.75rem; background: transparent; border: 1px solid transparent; }
+      .settings-link svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+      .settings-link:hover { background: var(--teal-50); color: var(--teal-600); }
+      .settings-link.active { background: var(--bg-surface); color: var(--teal-600); border-color: var(--teal-400); box-shadow: var(--shadow-sm); }
+      
+      /* Main Content Area */
+      .settings-main { background: var(--bg-surface); border-radius: 16px; border: 1px solid var(--gray-100); padding: 2.5rem; box-shadow: var(--shadow-sm); }
+      
+      .section-header { margin-bottom: 2rem; border-bottom: 1px solid var(--gray-100); padding-bottom: 1.5rem; }
+      .section-header h1 { font-family: var(--font-heading); font-size: 1.5rem; font-weight: 700; color: var(--gray-900); margin-bottom: 0.25rem; }
+      .section-header p { color: var(--gray-800); font-size: 0.9rem; }
+
+      /* Form Grid */
+      .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+      .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+      .form-group label { font-size: 0.85rem; font-weight: 600; color: var(--gray-900); }
+      .form-group input, .form-group select { padding: 0.8rem 1rem; border: 1.5px solid var(--gray-100); border-radius: 8px; font-family: var(--font-body); font-size: 0.95rem; outline: none; transition: border 0.2s; }
+      .form-group input:focus, .form-group select:focus { border-color: var(--teal-400); box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
+      
+      /* Saved Pharmacies List */
+      .saved-pharmacy-card { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem; border: 1px solid var(--gray-100); border-radius: 12px; margin-bottom: 1rem; transition: border 0.2s; }
+      .saved-pharmacy-card:hover { border-color: var(--teal-200); }
+      .sp-info { display: flex; align-items: center; gap: 1rem; }
+      .sp-icon { width: 40px; height: 40px; background: var(--teal-50); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--teal-600); }
+      .sp-icon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+      .sp-name { font-weight: 600; color: var(--gray-900); }
+      .sp-meta { font-size: 0.8rem; color: var(--gray-800); margin-top: 0.2rem; }
+      .remove-btn { color: var(--coral-400); background: transparent; border: none; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+      .remove-btn:hover { text-decoration: underline; }
+
+      /* Language Toggle UI */
+      .lang-option { display: flex; align-items: center; justify-content: space-between; padding: 1rem; border: 1.5px solid var(--gray-100); border-radius: 10px; margin-bottom: 0.75rem; cursor: pointer; transition: all 0.2s; }
+      .lang-option:hover { background: var(--bg-primary); }
+      .lang-option.active { border-color: var(--teal-400); background: var(--teal-50); }
+      .lang-option input[type="radio"] { accent-color: var(--teal-400); width: 18px; height: 18px; }
+      .lang-label { font-weight: 600; color: var(--gray-900); display: flex; flex-direction: column; }
+      .lang-label span { font-size: 0.8rem; color: var(--gray-800); font-weight: 400; margin-top: 0.1rem; }
+
+      @media (max-width: 768px) {
+        .dashboard-layout { grid-template-columns: 1fr; padding: 1rem; }
+        .settings-sidebar { position: static; flex-direction: row; overflow-x: auto; white-space: nowrap; padding-bottom: 0.5rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="homepage.html" class="logo">
+        <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+        PharmaConnect
+      </a>
+      <a href="patient-dashboard.html" style="text-decoration: none; color: var(--teal-600); font-weight: 600; font-size: 0.9rem;">&larr; Back to Dashboard</a>
+    </nav>
+
+    <div class="dashboard-layout">
+      <aside class="settings-sidebar">
+        <button class="settings-link active" onclick="switchTab('profile', this)">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Personal Details
+        </button>
+        <button class="settings-link" onclick="switchTab('preferences', this)">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Language & Preferences
+        </button>
+        <button class="settings-link" onclick="switchTab('saved', this)">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          Saved Pharmacies
+        </button>
+        <button class="settings-link" onclick="switchTab('emergency', this)">
+          <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Emergency Contacts
+        </button>
+      </aside>
+
+      <main class="settings-main">
+        
+        <div id="tab-profile" style="display: block; animation: fadeUp 0.3s ease;">
+          <div class="section-header">
+            <h1>Personal Details</h1>
+            <p>Update your personal information and delivery address.</p>
+          </div>
+          <form onsubmit="event.preventDefault(); alert('Profile Updated!');">
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" value="Aarav" />
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" value="Shah" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" value="aarav.shah@example.com" readonly style="background: var(--bg-primary); cursor: not-allowed;" />
+              </div>
+              <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" value="+91 98765 43210" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <label>Default Delivery Address</label>
+              <input type="text" value="Sector 4, Building B, Nala Sopara (E), Maharashtra 401209" />
+            </div>
+            <button type="submit" class="btn-primary">Save Changes</button>
+          </form>
+        </div>
+
+        <div id="tab-preferences" style="display: none; animation: fadeUp 0.3s ease;">
+          <div class="section-header">
+            <h1>Language & Preferences</h1>
+            <p>Select your preferred language for the PharmaConnect interface (Feature 7).</p>
+          </div>
+          
+          <label class="lang-option active" onclick="setLanguage(this)">
+            <div class="lang-label">
+              English
+              <span>Default system language</span>
+            </div>
+            <input type="radio" name="language" checked />
+          </label>
+          <label class="lang-option" onclick="setLanguage(this)">
+            <div class="lang-label">
+              हिन्दी (Hindi)
+              <span>अनुवादित इंटरफ़ेस (Translated Interface)</span>
+            </div>
+            <input type="radio" name="language" />
+          </label>
+          <label class="lang-option" onclick="setLanguage(this)">
+            <div class="lang-label">
+              मराठी (Marathi)
+              <span>प्रादेशिक भाषा (Regional Language)</span>
+            </div>
+            <input type="radio" name="language" />
+          </label>
+
+          <div style="margin-top: 2rem; border-top: 1px solid var(--gray-100); padding-top: 1.5rem;">
+            <div class="form-group">
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem;">
+                <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: var(--teal-400);" />
+                Receive Low Stock Alerts & Promotional Offers
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-saved" style="display: none; animation: fadeUp 0.3s ease;">
+          <div class="section-header">
+            <h1>Saved Pharmacies</h1>
+            <p>Your favorite and trusted local pharmacies for quick access.</p>
+          </div>
+          
+          <div class="saved-pharmacy-card">
+            <div class="sp-info">
+              <div class="sp-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+              <div>
+                <div class="sp-name">MedPlus Pharmacy</div>
+                <div class="sp-meta">Sector 4, Nala Sopara · 0.4 km away</div>
+              </div>
+            </div>
+            <button class="remove-btn">Remove</button>
+          </div>
+
+          <div class="saved-pharmacy-card">
+            <div class="sp-info">
+              <div class="sp-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+              <div>
+                <div class="sp-name">Apollo Wellness</div>
+                <div class="sp-meta">Station Road · 1.2 km away</div>
+              </div>
+            </div>
+            <button class="remove-btn">Remove</button>
+          </div>
+        </div>
+
+        <div id="tab-emergency" style="display: none; animation: fadeUp 0.3s ease;">
+          <div class="section-header">
+            <h1 style="color: var(--coral-400);">Emergency Contacts</h1>
+            <p>These contacts will be alerted automatically if you use the Emergency Medicine Search feature.</p>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Primary Emergency Contact Name</label>
+              <input type="text" placeholder="e.g. Family Member" />
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" placeholder="+91" />
+            </div>
+          </div>
+          
+          <button class="btn-primary" style="background: var(--coral-400); box-shadow: none;">Update Emergency Contacts</button>
+        </div>
+
+      </main>
+    </div>
+
+    <script>
+      function switchTab(tabId, btnElement) {
+        // Hide all tabs
+        document.getElementById('tab-profile').style.display = 'none';
+        document.getElementById('tab-preferences').style.display = 'none';
+        document.getElementById('tab-saved').style.display = 'none';
+        document.getElementById('tab-emergency').style.display = 'none';
+        
+        // Remove active class from all buttons
+        const links = document.querySelectorAll('.settings-link');
+        links.forEach(link => link.classList.remove('active'));
+        
+        // Show selected tab and set button active
+        document.getElementById('tab-' + tabId).style.display = 'block';
+        btnElement.classList.add('active');
+      }
+
+      function setLanguage(element) {
+        const options = document.querySelectorAll('.lang-option');
+        options.forEach(opt => opt.classList.remove('active'));
+        element.classList.add('active');
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventory Management – PharmaConnect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="root.css" />
+    <style>
+      body { margin: 0; padding: 0; overflow-x: hidden; background: #f7faf8; color: #111827; font-family: "DM Sans", sans-serif; }
+      nav { position: fixed; top: 0; left: 0; right: 0; height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 4rem; background: white; border-bottom: 1px solid #e5e7eb; z-index: 100; }
+      .logo { display: flex; align-items: center; gap: 0.5rem; font-family: "Sora", sans-serif; font-size: 1.2rem; font-weight: 700; color: #0f6e56; text-decoration: none; }
+      .logo span { color: #ef9f27; }
+      
+      .dashboard-layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; margin-top: 70px; }
+      .dash-sidebar { background: #2c2c2a; color: white; padding: 2rem 1rem; display: flex; flex-direction: column; gap: 1rem; }
+      .sidebar-link { padding: 0.75rem 1rem; color: rgba(255,255,255,0.7); text-decoration: none; border-radius: 8px; font-size: 0.9rem; transition: all 0.2s; }
+      .sidebar-link.active, .sidebar-link:hover { background: rgba(255,255,255,0.1); color: white; }
+      
+      .dash-main { padding: 2.5rem; overflow-y: auto; }
+      .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+      .page-title { font-family: "Sora", sans-serif; font-size: 1.6rem; font-weight: 700; color: #111827; margin: 0; }
+      .btn-primary { background: #1d9e75; color: white; border: none; padding: 0.7rem 1.2rem; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; }
+      
+      /* Table Styles */
+      .table-container { background: white; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 1rem 1.25rem; border-bottom: 1px solid #e5e7eb; }
+      th { background: #f7faf8; font-family: "Sora", sans-serif; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
+      .med-thumb { width: 45px; height: 45px; border-radius: 8px; object-fit: cover; background: #f3f4f6; }
+      
+      /* Modal */
+      .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+      .modal-overlay.active { display: flex; }
+      .modal-content { background: white; width: 100%; max-width: 600px; border-radius: 16px; padding: 2rem; max-height: 90vh; overflow-y: auto; }
+      .form-group { margin-bottom: 1rem; }
+      .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+      .form-group input, .form-group textarea { width: 100%; box-sizing: border-box; padding: 0.75rem 1rem; border: 1.5px solid #d3d1c7; border-radius: 8px; font-family: "DM Sans"; }
+      
+      .ai-btn { background: #6366f1; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.75rem; cursor: pointer; margin-top: 0.4rem; }
+      .action-btns { display: flex; gap: 1rem; margin-top: 1.5rem; }
+      .btn-cancel { background: #f3f4f6; border: none; padding: 0.7rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="homepage.html" class="logo">Pharma<span>Connect</span></a>
+    </nav>
+
+    <div class="dashboard-layout">
+      <aside class="dash-sidebar">
+        <a href="pharmacy-dashboard.html" class="sidebar-link">Live Dashboard</a>
+        <a href="#" class="sidebar-link active">Inventory Management</a>
+        <a href="homepage.html" class="sidebar-link" style="margin-top:auto; color:#f0997b;">Logout Workspace</a>
+      </aside>
+
+      <main class="dash-main">
+        <div class="page-header">
+          <h1 class="page-title">Inventory Master</h1>
+          <button class="btn-primary" onclick="toggleModal(true)">+ Add New Medicine</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Medicine</th><th>Price</th><th>Stock</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div style="display:flex; align-items:center; gap:10px;"><img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=100" class="med-thumb" /> Azithromycin 500mg</div></td>
+                <td>₹42.00</td><td>145 units</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <div class="modal-overlay" id="addMedModal">
+      <div class="modal-content">
+        <h3>Add New Medicine</h3>
+        <form onsubmit="event.preventDefault(); toggleModal(false);">
+          <div class="form-group">
+            <label>Medicine Name</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="text" id="medName" placeholder="e.g. Crocin Advance 500mg" required />
+              <button type="button" class="ai-btn" onclick="runSmartFill()">AI Fill</button>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Description & Ingredients</label>
+            <textarea id="medDesc" rows="4" placeholder="Summarized details about usage and composition..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Upload Image</label>
+            <input type="file" accept="image/*" />
+          </div>
+
+          <div class="action-btns">
+            <button type="button" class="btn-cancel" onclick="toggleModal(false)">Escape</button>
+            <button type="submit" class="btn-primary" style="flex:1; justify-content:center;">Save Medicine</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      function toggleModal(show) { document.getElementById('addMedModal').classList.toggle('active', show); }
+      
+      // AI Simulation Function
+      function runSmartFill() {
+        const name = document.getElementById('medName').value;
+        const descField = document.getElementById('medDesc');
+        if(!name) { alert("Please enter a medicine name first!"); return; }
+        
+        // Simulating AI Agent logic
+        descField.value = `AI Summary for ${name}:\n\n- Composition: Active ingredient ${name.split(' ')[0]} base.\n- Used for: Pain relief, fever reduction, and anti-inflammatory support.\n- Instructions: Take with food. Do not exceed dosage.`;
+      }
+    </script>
+  </body>
+</html>

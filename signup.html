@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up – PharmaConnect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+    <style>
+      nav { display: none; }
+
+      /* ── KEYFRAMES ── */
+      @keyframes meshShift {
+        0%   { background-position: 0% 50%; }
+        50%  { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      @keyframes blobMorph1 {
+        0%,100% { border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; transform: translate(0,0) scale(1); }
+        33%     { border-radius: 40% 60% 30% 70% / 60% 30% 70% 40%; transform: translate(-30px,20px) scale(1.05); }
+        66%     { border-radius: 55% 45% 65% 35% / 35% 65% 45% 55%; transform: translate(20px,-25px) scale(0.97); }
+      }
+      @keyframes blobMorph2 {
+        0%,100% { border-radius: 40% 60% 70% 30% / 60% 40% 60% 40%; transform: translate(0,0) scale(1); }
+        33%     { border-radius: 70% 30% 40% 60% / 30% 70% 30% 70%; transform: translate(25px,-15px) scale(1.08); }
+        66%     { border-radius: 50% 50% 60% 40% / 50% 60% 40% 50%; transform: translate(-20px,30px) scale(0.95); }
+      }
+      @keyframes blobMorph3 {
+        0%,100% { border-radius: 70% 30% 50% 50% / 40% 60% 40% 60%; transform: translate(0,0) scale(1); }
+        50%     { border-radius: 30% 70% 70% 30% / 60% 40% 60% 40%; transform: translate(-15px,-20px) scale(1.1); }
+      }
+      @keyframes panelGradient {
+        0%   { background-position: 0% 0%; }
+        50%  { background-position: 100% 100%; }
+        100% { background-position: 0% 0%; }
+      }
+      @keyframes floatDot {
+        0%,100% { transform: translateY(0px) rotate(0deg); opacity: 0.6; }
+        50%      { transform: translateY(-16px) rotate(180deg); opacity: 1; }
+      }
+      @keyframes shimmer {
+        0%   { background-position: -200% center; }
+        100% { background-position: 200% center; }
+      }
+      @keyframes fadeUp {
+        from { transform: translateY(28px); opacity: 0; }
+        to   { transform: translateY(0);    opacity: 1; }
+      }
+      @keyframes glowPulse {
+        0%,100% { box-shadow: 0 0 0 3px rgba(29,158,117,0.15); }
+        50%      { box-shadow: 0 0 0 6px rgba(29,158,117,0.08); }
+      }
+
+      /* ── LAYOUT ── */
+      body { min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; margin: 0; background-color: #f7faf8; }
+      .auth-wrap { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+
+      /* ── LEFT FORM SIDE ── */
+      .auth-form-side {
+        display: flex; align-items: center; justify-content: center; padding: 2.5rem 1.5rem; position: relative; overflow: hidden;
+        background: linear-gradient(-45deg, #e1f5ee, #f7faf8, #faeeda, #e1f5ef, #f7faf8, #faece7, #f7faf8); background-size: 400% 400%; animation: meshShift 16s ease infinite;
+      }
+      .auth-form-side::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 75% 75% at 50% 50%, rgba(247,250,248,0.72) 0%, rgba(247,250,248,0.3) 100%); pointer-events: none; z-index: 0; }
+
+      /* Mobile logo */
+      .mobile-logo {
+        display: none; align-items: center; gap: 0.5rem; font-family: "Sora", sans-serif; font-size: 1.2rem; font-weight: 700; color: #0f6e56; text-decoration: none; letter-spacing: -0.5px; margin-bottom: 1.5rem; width: 100%; justify-content: center;
+      }
+      .mobile-logo-icon { width: 32px; height: 32px; background: #1d9e75; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+      .mobile-logo-icon svg { width: 17px; height: 17px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+      .form-card {
+        width: 100%; max-width: 445px; position: relative; z-index: 1; box-sizing: border-box;
+        background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.92); border-radius: 24px; padding: 2.2rem 2.25rem 2rem;
+        box-shadow: 0 8px 48px rgba(29,158,117,0.1), 0 2px 8px rgba(0,0,0,0.04); animation: fadeUp 0.55s 0.1s ease both;
+      }
+
+      .form-title { font-family: "Sora", sans-serif; font-size: 1.6rem; font-weight: 700; color: #111827; letter-spacing: -0.5px; margin-bottom: 0.3rem; animation: fadeUp 0.5s 0.2s ease both; }
+      .form-sub { font-size: 0.88rem; color: #1f2937; font-weight: 300; margin-bottom: 1.4rem; animation: fadeUp 0.5s 0.3s ease both; }
+      .form-sub a { color: #1d9e75; text-decoration: none; font-weight: 600; }
+      .form-sub a:hover { text-decoration: underline; }
+
+      /* Role picker */
+      .role-label { font-size: 0.82rem; font-weight: 500; color: #111827; margin-bottom: 0.55rem; display: block; animation: fadeUp 0.5s 0.38s ease both; }
+      .role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-bottom: 1.35rem; animation: fadeUp 0.5s 0.45s ease both; }
+      .role-card {
+        border: 1.5px solid rgba(211,209,199,0.7); border-radius: 13px; padding: 0.9rem 0.5rem; background: white; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; gap: 0.42rem; text-align: center; position: relative; transition: all 0.25s;
+      }
+      .role-card input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+      .role-card:hover { border-color: #1d9e75; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(29,158,117,0.12); }
+      .role-card.selected-patient  { border-color: #1d9e75;  background: #e1f5ee; box-shadow: 0 0 0 3px rgba(29,158,117,0.14), 0 4px 14px rgba(29,158,117,0.1); }
+      .role-card.selected-pharmacy { border-color: #ef9f27; background: #faeeda; box-shadow: 0 0 0 3px rgba(239,159,39,0.16), 0 4px 14px rgba(239,159,39,0.1); }
+      .role-card.selected-emergency{ border-color: #d85a30; background: #faece7; box-shadow: 0 0 0 3px rgba(216,90,48,0.14), 0 4px 14px rgba(216,90,48,0.1); }
+
+      .role-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
+      .role-card:hover .role-icon { transform: scale(1.1); }
+      .role-icon svg { width: 18px; height: 18px; fill: none; stroke-width: 2; stroke-linecap: round; }
+      .ri-teal  { background: #ecfdf5;  } .ri-teal svg  { stroke: #1d9e75;  }
+      .ri-amber { background: #fffbeb; } .ri-amber svg { stroke: #ef9f27; }
+      .ri-coral { background: #fff5f5; } .ri-coral svg { stroke: #d85a30; }
+      .role-card.selected-patient  .role-icon { background: #d1fae5; }
+      .role-card.selected-pharmacy .role-icon { background: #fde68a; }
+      .role-card.selected-emergency .role-icon { background: #fee2e2; }
+      .role-name { font-family: "Sora", sans-serif; font-size: 0.77rem; font-weight: 600; color: #111827; }
+
+      .social-btn {
+        width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 0.65rem; padding: 0.78rem 1.5rem;
+        border: 1.5px solid rgba(211,209,199,0.8); border-radius: 12px; background: white; font-family: "DM Sans", sans-serif; font-size: 0.9rem;
+        font-weight: 500; color: #111827; cursor: pointer; text-decoration: none; transition: border-color 0.25s, box-shadow 0.25s, transform 0.18s; animation: fadeUp 0.5s 0.52s ease both;
+      }
+      .social-btn:hover { border-color: #1d9e75; box-shadow: 0 6px 20px rgba(29,158,117,0.12); transform: translateY(-2px); }
+      .social-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+      .divider { display: flex; align-items: center; gap: 1rem; margin: 1.1rem 0; color: #9ca3af; font-size: 0.79rem; animation: fadeUp 0.5s 0.6s ease both; }
+      .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+
+      /* Fields */
+      .field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.9rem; }
+      .field-group { display: flex; flex-direction: column; margin-bottom: 0.9rem; }
+      .field-label { font-size: 0.81rem; font-weight: 600; color: #111827; margin-bottom: 0.38rem; }
+      .field-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+      .field-icon { position: absolute; left: 1rem; width: 14px; height: 14px; stroke: #9ca3af; fill: none; stroke-width: 2; stroke-linecap: round; pointer-events: none; transition: stroke 0.25s; }
+      .field-input {
+        width: 100%; box-sizing: border-box; padding: 0.72rem 1rem 0.72rem 2.5rem; border: 1.5px solid rgba(211,209,199,0.7); border-radius: 11px;
+        background: white; font-family: "DM Sans", sans-serif; font-size: 0.9rem; color: #111827; transition: border-color 0.25s, box-shadow 0.25s; outline: none;
+      }
+      .field-input::placeholder { color: #9ca3af; }
+      .field-input:focus { border-color: #1d9e75; box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
+      .field-wrap:focus-within .field-icon { stroke: #1d9e75; }
+      .field-input.with-toggle { padding-right: 3rem; }
+
+      /* Strength meter */
+      .strength-wrap { margin-top: 0.42rem; display: flex; gap: 0.3rem; align-items: center; }
+      .strength-bar { height: 3px; flex: 1; border-radius: 2px; background: #e5e7eb; transition: background 0.35s; }
+      .strength-label { font-size: 0.72rem; color: #9ca3af; min-width: 40px; text-align: right; }
+
+      .toggle-pw { position: absolute; right: 1rem; background: none; border: none; cursor: pointer; padding: 0; color: #9ca3af; display: flex; align-items: center; transition: color 0.2s; }
+      .toggle-pw:hover { color: #1d9e75; }
+      .toggle-pw svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+      .terms-check { display: flex; align-items: flex-start; gap: 0.55rem; margin-bottom: 1.1rem; }
+      .terms-check input[type="checkbox"] {
+        appearance: none; width: 17px; height: 17px; min-width: 17px; margin: 0; margin-top: 2px;
+        border: 1.5px solid rgba(211,209,199,0.9); border-radius: 5px; background: white; cursor: pointer; position: relative; transition: all 0.2s;
+      }
+      .terms-check input[type="checkbox"]:checked { background: #1d9e75; border-color: #1d9e75; }
+      .terms-check input[type="checkbox"]:checked::after { content: ''; position: absolute; left: 4px; top: 1px; width: 5px; height: 9px; border: 2px solid white; border-top: none; border-left: none; transform: rotate(45deg); }
+      .terms-check span { font-size: 0.81rem; color: #1f2937; line-height: 1.55; }
+      .terms-check a { color: #1d9e75; text-decoration: none; font-weight: 600; }
+      .terms-check a:hover { text-decoration: underline; }
+
+      /* Fixed Visibility Submit Button */
+      .submit-btn {
+        width: 100%; box-sizing: border-box; padding: 0.95rem 1.5rem;
+        background: linear-gradient(135deg, #1d9e75 0%, #0f6e56 100%) !important;
+        color: #ffffff !important; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        border: none; border-radius: 12px; font-family: "DM Sans", sans-serif; font-size: 1rem; font-weight: 600;
+        cursor: pointer; box-shadow: 0 4px 20px rgba(29,158,117,0.3); transition: transform 0.18s, box-shadow 0.25s;
+        position: relative; overflow: hidden; animation: fadeUp 0.5s 0.9s ease both; z-index: 5;
+      }
+      .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(29,158,117,0.45); }
+      .submit-btn svg { width: 16px; height: 16px; stroke: #ffffff; fill: none; stroke-width: 2.5; stroke-linecap: round; transition: transform 0.2s; }
+      .submit-btn:hover svg { transform: translateX(3px); }
+
+      .f-anim-1 { animation: fadeUp 0.5s 0.65s ease both; }
+      .f-anim-2 { animation: fadeUp 0.5s 0.72s ease both; }
+      .f-anim-3 { animation: fadeUp 0.5s 0.79s ease both; }
+      .f-anim-4 { animation: fadeUp 0.5s 0.86s ease both; }
+      .f-anim-5 { animation: fadeUp 0.5s 0.93s ease both; }
+
+      /* ── RIGHT BRANDING PANEL ── */
+      .auth-panel {
+        position: relative; padding: 3rem; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+        background: linear-gradient(135deg, #04342c 0%, #0f6e56 25%, #1d9e75 55%, #0f6e56 80%, #04342c 100%); background-size: 300% 300%; animation: panelGradient 12s ease infinite;
+      }
+      .blob { position: absolute; border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; pointer-events: none; will-change: border-radius, transform; }
+      .blob-1 { width: 380px; height: 380px; top: -120px; left: -110px; background: radial-gradient(circle, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.02) 70%); animation: blobMorph1 15s ease-in-out infinite; }
+      .blob-2 { width: 300px; height: 300px; bottom: -90px; right: -90px; background: radial-gradient(circle, rgba(239,159,39,0.2) 0%, rgba(239,159,39,0.04) 70%); animation: blobMorph2 19s ease-in-out infinite; }
+      .blob-3 { width: 130px; height: 130px; top: 38%; right: 14%; background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 70%); animation: blobMorph3 12s ease-in-out infinite; }
+
+      .fdot { position: absolute; border-radius: 50%; pointer-events: none; }
+      .fdot-1 { width: 8px; height: 8px; background: rgba(239,159,39,0.65); top: 20%; right: 18%; animation: floatDot 4s ease-in-out infinite; }
+      .fdot-2 { width: 5px; height: 5px; background: rgba(255,255,255,0.4); top: 58%; left: 14%; animation: floatDot 5.5s ease-in-out infinite 1s; }
+      .fdot-3 { width: 6px; height: 6px; background: rgba(159,225,203,0.5); bottom: 26%; right: 28%; animation: floatDot 3.8s ease-in-out infinite 0.5s; }
+      .fdot-4 { width: 4px; height: 4px; background: rgba(239,159,39,0.45); top: 72%; right: 62%; animation: floatDot 6s ease-in-out infinite 2s; }
+      .fdot-5 { width: 7px; height: 7px; background: rgba(255,255,255,0.22); top: 32%; left: 28%; animation: floatDot 4.5s ease-in-out infinite 1.5s; }
+
+      .panel-shimmer-line { position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), rgba(239,159,39,0.4), rgba(255,255,255,0.18), transparent); background-size: 200% 100%; animation: shimmer 5s linear infinite; top: 48%; pointer-events: none; }
+      .panel-logo { display: flex; align-items: center; gap: 0.6rem; font-family: "Sora", sans-serif; font-size: 1.25rem; font-weight: 700; color: white; text-decoration: none; letter-spacing: -0.5px; position: relative; z-index: 1; justify-content: flex-end; }
+      .panel-logo .dot { color: #fde68a; }
+      .panel-logo-icon { width: 36px; height: 36px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px); transition: background 0.3s; }
+      .panel-logo:hover .panel-logo-icon { background: rgba(255,255,255,0.25); }
+      .panel-logo-icon svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+      .panel-body { position: relative; z-index: 1; }
+      .stat-cards { display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 2.2rem; }
+      .stat-card { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 1.1rem 1.4rem; display: flex; align-items: center; gap: 1rem; backdrop-filter: blur(6px); transition: background 0.3s, transform 0.25s; }
+      .stat-card:hover { background: rgba(255,255,255,0.14); transform: translateX(4px); }
+      .stat-card-icon { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.3s; }
+      .stat-card:hover .stat-card-icon { background: rgba(255,255,255,0.2); }
+      .stat-card-icon svg { width: 20px; height: 20px; fill: none; stroke: #d1fae5; stroke-width: 2; stroke-linecap: round; }
+      .stat-card-num { font-family: "Sora", sans-serif; font-size: 1.4rem; font-weight: 700; color: white; line-height: 1; }
+      .stat-card-label { font-size: 0.79rem; color: rgba(255,255,255,0.52); margin-top: 0.15rem; }
+
+      .panel-quote { font-size: 0.9rem; color: rgba(255,255,255,0.62); line-height: 1.8; font-weight: 300; font-style: italic; border-left: 2px solid #fde68a; padding-left: 1rem; margin-top: 1.8rem; transition: color 0.3s; }
+      .panel-quote:hover { color: rgba(255,255,255,0.85); }
+      .panel-quote cite { display: block; font-style: normal; font-size: 0.77rem; color: rgba(255,255,255,0.32); margin-top: 0.5rem; }
+      .panel-footer-note { position: relative; z-index: 1; font-size: 0.78rem; color: rgba(255,255,255,0.3); text-align: right; }
+
+      /* Responsive Media Query updates */
+      @media (max-width: 992px) {
+        .auth-wrap { grid-template-columns: 1fr; }
+        .auth-panel { display: none; }
+        .auth-form-side { padding: 4rem 1rem; min-height: 100vh; flex-direction: column; justify-content: flex-start; }
+        .mobile-logo { display: flex; }
+        .form-card { padding: 2rem 1.5rem; box-shadow: 0 4px 24px rgba(0,0,0,0.06); border-radius: 20px; }
+        .role-grid { grid-template-columns: 1fr; gap: 0.5rem; } /* Avoid grid overlap on small mobile dimensions */
+        .field-row-2 { grid-template-columns: 1fr; gap: 0rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-wrap">
+
+      <main class="auth-form-side">
+        <a href="homepage.html" class="mobile-logo">
+          <div class="mobile-logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+          PharmaConnect
+        </a>
+
+        <div class="form-card">
+          <div class="form-title">Create your account</div>
+          <p class="form-sub">Already have one? <a href="login.html">Sign in</a></p>
+
+          <label class="role-label">I am a…</label>
+          <div class="role-grid" id="roleGrid">
+            <label class="role-card selected-patient" id="rc-patient">
+              <input type="radio" name="role" value="patient" checked onchange="selectRole('patient')" />
+              <div class="role-icon ri-teal"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+              <div class="role-name">Patient</div>
+            </label>
+            <label class="role-card" id="rc-pharmacy">
+              <input type="radio" name="role" value="pharmacy" onchange="selectRole('pharmacy')" />
+              <div class="role-icon ri-amber"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+              <div class="role-name">Pharmacy</div>
+            </label>
+            <label class="role-card" id="rc-emergency">
+              <input type="radio" name="role" value="emergency" onchange="selectRole('emergency')" />
+              <div class="role-icon ri-coral"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+              <div class="role-name">Emergency</div>
+            </label>
+          </div>
+
+          <a href="#" class="social-btn">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.84z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+            </svg>
+            Sign up with Google
+          </a>
+
+          <div class="divider">or sign up with email</div>
+
+          <form onsubmit="return false;">
+            <div class="field-row-2 f-anim-1">
+              <div class="field-group">
+                <label class="field-label" for="fname">First name</label>
+                <div class="field-wrap">
+                  <svg class="field-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <input class="field-input" id="fname" type="text" placeholder="Aarav" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="lname">Last name</label>
+                <div class="field-wrap">
+                  <svg class="field-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <input class="field-input" id="lname" type="text" placeholder="Shah" />
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group f-anim-2">
+              <label class="field-label" for="email">Email address</label>
+              <div class="field-wrap">
+                <svg class="field-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <input class="field-input" id="email" type="email" placeholder="you@example.com" autocomplete="email" />
+              </div>
+            </div>
+
+            <div class="field-group f-anim-3">
+              <label class="field-label" for="phone">Phone number</label>
+              <div class="field-wrap">
+                <svg class="field-icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 5.97 5.97l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <input class="field-input" id="phone" type="tel" placeholder="+91 98765 43210" />
+              </div>
+            </div>
+
+            <div class="field-group f-anim-4">
+              <label class="field-label" for="password">Password</label>
+              <div class="field-wrap">
+                <svg class="field-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <input class="field-input with-toggle" id="password" type="password" placeholder="Min. 8 characters" oninput="checkStrength(this.value)" />
+                <button class="toggle-pw" type="button" aria-label="Show password" onclick="togglePw('password',this)">
+                  <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <div class="strength-wrap">
+                <div class="strength-bar" id="sb1"></div>
+                <div class="strength-bar" id="sb2"></div>
+                <div class="strength-bar" id="sb3"></div>
+                <div class="strength-bar" id="sb4"></div>
+                <div class="strength-label" id="slabel"></div>
+              </div>
+            </div>
+
+            <div class="terms-check f-anim-5">
+              <input type="checkbox" id="terms" />
+              <span>I agree to PharmaConnect's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+            </div>
+
+            <button class="submit-btn" type="submit">
+              Create Account
+              <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </form>
+        </div>
+      </main>
+
+      <aside class="auth-panel">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="fdot fdot-1"></div>
+        <div class="fdot fdot-2"></div>
+        <div class="fdot fdot-3"></div>
+        <div class="fdot fdot-4"></div>
+        <div class="fdot fdot-5"></div>
+        <div class="panel-shimmer-line"></div>
+
+        <a href="homepage.html" class="panel-logo">
+          Pharma<span class="dot">Connect</span>
+          <div class="panel-logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+        </a>
+
+        <div class="panel-body">
+          <div class="stat-cards">
+            <div class="stat-card">
+              <div class="stat-card-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+              <div><div class="stat-card-num">500+</div><div class="stat-card-label">Verified pharmacies on platform</div></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+              <div><div class="stat-card-num">10K+</div><div class="stat-card-label">Medicines tracked in real time</div></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              <div><div class="stat-card-num">24 / 7</div><div class="stat-card-label">Emergency support, always on</div></div>
+            </div>
+          </div>
+
+          <blockquote class="panel-quote">
+            "Found my mother's blood pressure medicine at 2 AM — no wandering, no panic. PharmaConnect saved the night."
+            <cite>— Priya M., Mumbai</cite>
+          </blockquote>
+        </div>
+
+        <p class="panel-footer-note">© 2026 PharmaConnect. All rights reserved.</p>
+      </aside>
+    </div>
+
+    <script>
+      const roleClasses = { patient: 'selected-patient', pharmacy: 'selected-pharmacy', emergency: 'selected-emergency' };
+
+      function selectRole(role) {
+        ['patient','pharmacy','emergency'].forEach(r => {
+          document.getElementById('rc-' + r).classList.remove('selected-patient','selected-pharmacy','selected-emergency');
+        });
+        document.getElementById('rc-' + role).classList.add(roleClasses[role]);
+      }
+
+      function togglePw(id, btn) {
+        const input = document.getElementById(id);
+        const isText = input.type === 'text';
+        input.type = isText ? 'password' : 'text';
+        btn.querySelector('svg').innerHTML = isText
+          ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+          : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+      }
+
+      function checkStrength(val) {
+        const bars  = ['sb1','sb2','sb3','sb4'].map(id => document.getElementById(id));
+        const label = document.getElementById('slabel');
+        const colors = ['#d85a30','#ef9f27','#a7f3d0','#1d9e75'];
+        const labels = ['Weak','Fair','Good','Strong'];
+        let score = 0;
+        if (val.length >= 8)          score++;
+        if (/[A-Z]/.test(val))        score++;
+        if (/[0-9]/.test(val))        score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+        bars.forEach((b,i) => { b.style.background = i < score ? colors[score-1] : '#e5e7eb'; });
+        label.textContent = val.length ? (labels[score-1] || '') : '';
+        label.style.color = score ? colors[score-1] : '#9ca3af';
+      }
+    </script>
+  </body>
+</html>

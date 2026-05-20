@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MedPlus Pharmacy – PharmaConnect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="root.css" />
+    <style>
+      body { margin: 0; padding: 0; overflow-x: hidden; background: #f7faf8; }
+      nav { position: fixed; top: 0; left: 0; right: 0; height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 4rem; background: white; border-bottom: 1px solid #e5e7eb; z-index: 100; }
+      .logo { display: flex; align-items: center; gap: 0.5rem; font-family: "Sora", sans-serif; font-size: 1.2rem; font-weight: 700; color: #0f6e56; text-decoration: none; }
+      .logo-icon { width: 30px; height: 30px; background: #1d9e75; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+      .logo-icon svg { width: 16px; height: 16px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; }
+      .nav-links { display: flex; gap: 1.5rem; list-style: none; align-items: center; margin: 0; padding: 0; }
+      .nav-links a { text-decoration: none; color: #444441; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+      .nav-links a:hover { color: #1d9e75; }
+      .nav-cta { background: #1d9e75; color: white !important; padding: 0.5rem 1.2rem; border-radius: 8px; }
+
+      /* Page Layout */
+      .page-container { max-width: 1000px; margin: 100px auto 4rem; padding: 0 2rem; display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+      
+      /* Pharmacy Header Section */
+      .pharmacy-header { background: white; border-radius: 16px; padding: 2rem; border: 1px solid #e5e7eb; margin-bottom: 2rem; }
+      .pharmacy-title { font-family: "Sora", sans-serif; font-size: 1.8rem; font-weight: 700; color: #111827; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.75rem; }
+      .verified-badge { background: #e1f5ee; color: #0f6e56; font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 100px; font-weight: 600; display: flex; align-items: center; gap: 0.25rem;}
+      .verified-badge svg { width: 12px; height: 12px; }
+      
+      .pharmacy-meta { display: flex; gap: 1.5rem; color: #444441; font-size: 0.9rem; margin-bottom: 1.5rem; flex-wrap: wrap;}
+      .meta-item { display: flex; align-items: center; gap: 0.4rem; }
+      .meta-item svg { width: 16px; height: 16px; stroke: #9ca3af; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+      .action-buttons { display: flex; gap: 1rem; }
+      .btn-outline { border: 1.5px solid #d3d1c7; background: transparent; color: #444441; padding: 0.6rem 1.2rem; border-radius: 8px; font-family: "DM Sans", sans-serif; font-weight: 500; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; }
+      .btn-outline:hover { border-color: #1d9e75; color: #1d9e75; background: #f0fdf4; }
+
+      /* Inventory Section */
+      .section-title { font-family: "Sora", sans-serif; font-size: 1.25rem; font-weight: 600; color: #111827; margin-bottom: 1rem; }
+      
+      .inventory-search { position: relative; margin-bottom: 1.5rem; }
+      .inventory-search input { width: 100%; box-sizing: border-box; padding: 0.9rem 1rem 0.9rem 2.8rem; border: 1.5px solid #d3d1c7; border-radius: 12px; font-family: "DM Sans", sans-serif; font-size: 1rem; outline: none; transition: border-color 0.2s; }
+      .inventory-search input:focus { border-color: #1d9e75; box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
+      .inventory-search svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; stroke: #9ca3af; fill: none; stroke-width: 2; }
+
+      .medicine-list { display: flex; flex-direction: column; gap: 1rem; }
+      .medicine-card { background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; transition: box-shadow 0.2s;}
+      .medicine-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+      .med-name { font-weight: 600; color: #111827; font-size: 1.05rem; margin-bottom: 0.25rem; }
+      .med-desc { color: #6b7280; font-size: 0.85rem; }
+      .med-price { font-family: "Sora", sans-serif; font-weight: 700; color: #0f6e56; font-size: 1.2rem; }
+      
+      .add-to-cart-btn { background: #1d9e75; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-family: "DM Sans", sans-serif; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+      .add-to-cart-btn:hover { background: #0f6e56; }
+      .add-to-cart-btn.added { background: #e1f5ee; color: #0f6e56; border: 1px solid #1d9e75; cursor: default;}
+
+      /* Right Sidebar - Cart Summary */
+      .reservation-sidebar { position: sticky; top: 100px; background: white; border-radius: 16px; border: 1px solid #e5e7eb; padding: 1.5rem; height: fit-content; }
+      .cart-header { font-family: "Sora", sans-serif; font-size: 1.1rem; font-weight: 600; color: #111827; border-bottom: 1px solid #e5e7eb; padding-bottom: 1rem; margin-bottom: 1rem; }
+      
+      .cart-item { display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 0.9rem; color: #444441;}
+      .cart-item-name { font-weight: 500; color: #111827; }
+      
+      .cart-total { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e5e7eb; padding-top: 1rem; margin-top: 1rem; font-weight: 600; color: #111827; font-size: 1.1rem;}
+      
+      .checkout-btn { width: 100%; background: #ef9f27; color: white; border: none; padding: 0.8rem; border-radius: 8px; font-family: "DM Sans", sans-serif; font-size: 1rem; font-weight: 600; margin-top: 1.5rem; cursor: pointer; transition: background 0.2s; }
+      .checkout-btn:hover { background: #ba7517; }
+      .checkout-btn:disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+
+      .upload-rx-promo { background: #f0fdf4; border: 1px dashed #5dcaa5; border-radius: 8px; padding: 1rem; margin-top: 1.5rem; text-align: center; font-size: 0.85rem; color: #0f6e56; }
+
+      @media (max-width: 992px) {
+        .page-container { grid-template-columns: 1fr; }
+        .reservation-sidebar { position: static; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="homepage.html" class="logo">
+        <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+        PharmaConnect
+      </a>
+      <ul class="nav-links">
+        <li><a href="search.html">Back to Search</a></li>
+        <li><a href="patient-dashboard.html">My Dashboard</a></li>
+      </ul>
+    </nav>
+
+    <div class="page-container">
+      <div class="main-content">
+        
+        <div class="pharmacy-header">
+          <div class="pharmacy-title">
+            MedPlus Pharmacy
+            <span class="verified-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Verified Partner
+            </span>
+          </div>
+          
+          <div class="pharmacy-meta">
+            <div class="meta-item">
+              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              Sector 4, Nala Sopara (0.4 km)
+            </div>
+            <div class="meta-item">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              Open 24 Hours
+            </div>
+            <div class="meta-item">
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <span style="font-weight: 600; color: #111827;">4.8</span> (124 reviews)
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button class="btn-outline">
+              <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 5.97 5.97l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              Call Store
+            </button>
+            <button class="btn-outline">
+              <svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              Get Directions
+            </button>
+          </div>
+        </div>
+
+        <h2 class="section-title">Search Store Inventory</h2>
+        <div class="inventory-search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search for Azithromycin, Paracetamol..." />
+        </div>
+
+        <div class="medicine-list">
+          <div class="medicine-card">
+            <div>
+              <div class="med-name">Azithromycin 500mg</div>
+              <div class="med-desc">Strip of 5 Tablets · Antibiotic</div>
+              <div style="margin-top: 0.5rem; font-size: 0.75rem; color: #1d9e75; font-weight: 500;">✓ In Stock</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="med-price">₹42.00</div>
+              <button class="add-to-cart-btn" onclick="addToCart(this, 'Azithromycin 500mg', 42)" style="margin-top: 0.5rem;">Add to Reservation</button>
+            </div>
+          </div>
+
+          <div class="medicine-card">
+            <div>
+              <div class="med-name">Paracetamol 500mg (Dolo)</div>
+              <div class="med-desc">Strip of 15 Tablets · Analgesic</div>
+              <div style="margin-top: 0.5rem; font-size: 0.75rem; color: #1d9e75; font-weight: 500;">✓ In Stock</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="med-price">₹15.00</div>
+              <button class="add-to-cart-btn" onclick="addToCart(this, 'Paracetamol 500mg', 15)" style="margin-top: 0.5rem;">Add to Reservation</button>
+            </div>
+          </div>
+          
+           <div class="medicine-card" style="opacity: 0.6;">
+            <div>
+              <div class="med-name">Cetirizine 10mg</div>
+              <div class="med-desc">Strip of 10 Tablets · Antihistamine</div>
+              <div style="margin-top: 0.5rem; font-size: 0.75rem; color: #b91c1c; font-weight: 500;">✗ Out of Stock</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="med-price" style="color: #6b7280;">₹18.50</div>
+              <button class="add-to-cart-btn" disabled style="margin-top: 0.5rem; background:#e5e7eb; color:#9ca3af; cursor:not-allowed;">Unavailable</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <aside>
+        <div class="reservation-sidebar">
+          <div class="cart-header">Your Reservation</div>
+          
+          <div id="emptyCartMsg" style="font-size: 0.85rem; color: #6b7280; text-align: center; padding: 1rem 0;">
+            No medicines added yet.
+          </div>
+
+          <div id="cartItemsContainer">
+            </div>
+
+          <div class="cart-total" style="display: none;" id="cartTotalSection">
+            <span>Total to Pay at Pickup</span>
+            <span id="cartTotalValue">₹0.00</span>
+          </div>
+
+          <button class="checkout-btn" id="checkoutBtn" disabled onclick="window.location.href='reservation.html'">Proceed to Reserve</button>
+
+          <div class="upload-rx-promo">
+            <svg width="20" height="20" style="margin-bottom:0.25rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+            <br>
+            Have a prescription? You can upload it on the next step.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      let cartTotal = 0;
+      let itemsCount = 0;
+
+      function addToCart(btnElement, itemName, itemPrice) {
+        // Prevent adding multiple times for prototype simplicity
+        if(btnElement.classList.contains('added')) return;
+
+        // UI Update on Button
+        btnElement.classList.add('added');
+        btnElement.innerHTML = '✓ Added';
+
+        // Update Cart Logic
+        document.getElementById('emptyCartMsg').style.display = 'none';
+        document.getElementById('cartTotalSection').style.display = 'flex';
+        document.getElementById('checkoutBtn').disabled = false;
+
+        const cartContainer = document.getElementById('cartItemsContainer');
+        
+        const newItem = document.createElement('div');
+        newItem.className = 'cart-item';
+        newItem.innerHTML = `
+          <div class="cart-item-name">1x ${itemName}</div>
+          <div>₹${itemPrice.toFixed(2)}</div>
+        `;
+        cartContainer.appendChild(newItem);
+
+        cartTotal += itemPrice;
+        document.getElementById('cartTotalValue').innerText = `₹${cartTotal.toFixed(2)}`;
+      }
+    </script>
+  </body>
+</html>

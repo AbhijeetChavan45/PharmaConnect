@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Find Medicines – PharmaConnect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="root.css" />
+    <style>
+      body { margin: 0; padding: 0; overflow-x: hidden; background: #f7faf8; }
+      nav { position: fixed; top: 0; left: 0; right: 0; height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 4rem; background: white; border-bottom: 1px solid #e5e7eb; z-index: 100; }
+      .logo { display: flex; align-items: center; gap: 0.5rem; font-family: "Sora", sans-serif; font-size: 1.2rem; font-weight: 700; color: #0f6e56; text-decoration: none; }
+      .logo-icon { width: 30px; height: 30px; background: #1d9e75; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+      .logo-icon svg { width: 16px; height: 16px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; }
+      .nav-links { display: flex; gap: 1.5rem; list-style: none; align-items: center; margin: 0; padding: 0; }
+      .nav-links a { text-decoration: none; color: #444441; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+      .nav-links a:hover { color: #1d9e75; }
+      .nav-cta { background: #1d9e75; color: white !important; padding: 0.5rem 1.2rem; border-radius: 8px; }
+
+      .search-container { display: grid; grid-template-columns: 460px 1fr; height: calc(100vh - 70px); margin-top: 70px; }
+      .sidebar-search { padding: 1.5rem 2rem; background: white; border-right: 1px solid #e5e7eb; overflow-y: auto; display: flex; flex-direction: column; gap: 1.25rem; }
+      
+      .search-box-wrap { position: relative; }
+      .search-box-wrap input { width: 100%; box-sizing: border-box; padding: 0.8rem 1rem 0.8rem 2.8rem; border: 1.5px solid #d3d1c7; border-radius: 10px; font-family: "DM Sans", sans-serif; font-size: 0.95rem; outline: none; transition: border 0.2s; }
+      .search-box-wrap input:focus { border-color: #1d9e75; box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
+      .search-box-wrap svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; stroke: #9ca3af; fill: none; stroke-width: 2; }
+      
+      .filter-pill-container { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem; }
+      .pill { padding: 0.4rem 0.9rem; border-radius: 100px; border: 1px solid #d3d1c7; background: white; font-family: "DM Sans", sans-serif; font-size: 0.8rem; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+      .pill.active { background: #1d9e75; border-color: #1d9e75; color: white; }
+
+      .results-list { display: flex; flex-direction: column; gap: 0.85rem; }
+      .pharm-result-card { border: 1.5px solid #e5e7eb; border-radius: 14px; padding: 1.25rem; cursor: pointer; transition: all 0.2s; background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+      .pharm-result-card:hover { border-color: #1d9e75; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(29,158,117,0.08); }
+      .pharm-result-card.selected { border-color: #1d9e75; background: #f0fdf4; }
+      
+      .card-header-flex { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.4rem; }
+      .card-title { font-family: "Sora", sans-serif; font-size: 1rem; font-weight: 600; color: #2c2c2a; }
+      .status-badge { font-size: 0.72rem; padding: 0.2rem 0.6rem; border-radius: 100px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+      .instock { background: #d1fae5; color: #0f6e56; }
+      .outstock { background: #fee2e2; color: #b91c1c; }
+
+      .pharm-meta { font-size: 0.82rem; color: #444441; margin-bottom: 1rem; display: flex; gap: 0.5rem; align-items: center; }
+
+      /* Smart Substitutes Feature */
+      .substitutes-box { display: none; margin-top: 1rem; padding: 1rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; animation: fadeUp 0.4s ease; }
+      .substitutes-box.active { display: block; }
+      .sub-title { font-size: 0.85rem; font-weight: 600; color: #b45309; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem; }
+      .sub-item { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px dashed #fcd34d; font-size: 0.85rem; }
+      .sub-item:last-child { border-bottom: none; padding-bottom: 0; }
+      .chem-name { font-size: 0.7rem; color: #92400e; display: block; }
+
+      .card-footer { display:flex; justify-content: space-between; align-items: center; border-top: 1px solid #e5e7eb; padding-top: 0.75rem; }
+      .price { font-weight: 700; color: #0f6e56; font-size: 1.1rem; }
+      .reserve-btn { font-family: "DM Sans", sans-serif; font-size: 0.85rem; color: white; background: #1d9e75; border: none; padding: 0.4rem 1rem; border-radius: 6px; cursor: pointer; transition: background 0.2s; }
+      .reserve-btn:hover { background: #0f6e56; }
+
+      /* Map Visuals */
+      .map-placeholder { background: #e5e7eb; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+      .mock-map-graphic { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; filter: grayscale(20%) sepia(20%) hue-rotate(90deg); }
+      .map-pin { position: absolute; background: #1d9e75; color: white; padding: 0.5rem 0.9rem; border-radius: 10px; font-family: "Sora", sans-serif; font-size: 0.8rem; font-weight: 600; box-shadow: 0 6px 16px rgba(0,0,0,0.2); cursor: pointer; transition: transform 0.2s; }
+      .map-pin:hover { transform: scale(1.05) translateY(-2px); z-index: 10; }
+      .map-pin::after { content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); border-width: 6px 6px 0; border-style: solid; border-color: #1d9e75 transparent; }
+      .pin-outstock { background: #444441; }
+      .pin-outstock::after { border-color: #444441 transparent; }
+
+      @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+      @media (max-width: 992px) {
+        .search-container { grid-template-columns: 1fr; }
+        .map-placeholder { display: none; }
+        nav { padding: 0 1.5rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="homepage.html" class="logo">
+        <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+        PharmaConnect
+      </a>
+      <ul class="nav-links">
+        <li><a href="login.html">Login</a></li>
+        <li><a href="signup.html" class="nav-cta">Register</a></li>
+      </ul>
+    </nav>
+
+    <div class="search-container">
+      <aside class="sidebar-search">
+        <div>
+          <h2 style="font-family: 'Sora', sans-serif; font-size: 1.4rem; margin-bottom: 0.25rem; color:#111827;">Discover Medicines</h2>
+          <p style="font-size: 0.85rem; color: #444441; margin:0;">Real-time availability in Nala Sopara, MH</p>
+        </div>
+
+        <div class="search-box-wrap">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="medSearchInput" value="Crocin Advance 500mg" placeholder="Search medicine, tablet or syrup..." onkeyup="simulateSearch(event)" />
+        </div>
+
+        <div class="filter-pill-container">
+          <button class="pill active">Nearest First</button>
+          <button class="pill">Lowest Price</button>
+          <button class="pill">Open 24 hrs</button>
+          <button class="pill" style="border-color:#d85a30; color:#d85a30;">Emergency Request</button>
+        </div>
+
+        <div class="results-list" id="resultsList">
+          
+          <div class="pharm-result-card" onclick="this.classList.toggle('selected')">
+            <div class="card-header-flex">
+              <div class="card-title">Sanjeevani Medico</div>
+              <span class="status-badge outstock">Out of Stock</span>
+            </div>
+            <div class="pharm-meta">⭐ 4.2 · 0.2 km away · Open</div>
+            
+            <div class="substitutes-box active">
+              <div class="sub-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Smart Alternatives Available
+              </div>
+              <span class="chem-name">Composition: Paracetamol (500mg)</span>
+              
+              <div class="sub-item">
+                <span>Dolo 500mg</span>
+                <span style="font-weight:600; color:#0f6e56;">₹15.00</span>
+              </div>
+              <div class="sub-item">
+                <span>Calpol 500mg</span>
+                <span style="font-weight:600; color:#0f6e56;">₹14.50</span>
+              </div>
+            </div>
+
+            <div class="card-footer" style="margin-top: 1rem;">
+              <span class="price">--</span>
+              <button class="reserve-btn" onclick="window.location.href='login.html'">Reserve Alternative</button>
+            </div>
+          </div>
+
+          <div class="pharm-result-card" onclick="this.classList.toggle('selected')">
+            <div class="card-header-flex">
+              <div class="card-title">MedPlus Pharmacy</div>
+              <span class="status-badge instock">In Stock</span>
+            </div>
+            <div class="pharm-meta">⭐ 4.8 · 0.4 km away · Open</div>
+            
+            <div class="card-footer">
+              <span class="price">₹16.00</span>
+              <button class="reserve-btn" onclick="window.location.href='login.html'">Reserve Order</button>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+      <main class="map-placeholder">
+        <img class="mock-map-graphic" src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=80" alt="Map Background">
+        <div class="map-pin pin-outstock" style="top: 35%; left: 42%;">Sanjeevani (Alt. ₹14.50)</div>
+        <div class="map-pin" style="top: 55%; left: 60%;">MedPlus (₹16.00)</div>
+      </main>
+    </div>
+
+    <script>
+      // Simple interaction script to make the search feel responsive
+      function simulateSearch(e) {
+        if(e.key === 'Enter') {
+          const val = document.getElementById('medSearchInput').value;
+          // In a real app, this would hit the Python/MySQL backend to fetch nearby stock
+          console.log("Searching database for:", val);
+          alert("Mock Search Triggered: Fetching real-time inventory for " + val);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Control Panel – PharmaConnect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <style>
+      body { margin: 0; padding: 0; overflow-x: hidden; background: #f3f4f6; color: #111827; font-family: "DM Sans", sans-serif; }
+      
+      /* Dark Theme Header for Admin */
+      nav { position: fixed; top: 0; left: 0; right: 0; height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 4rem; background: #111827; z-index: 100; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+      .logo { display: flex; align-items: center; gap: 0.5rem; font-family: "Sora", sans-serif; font-size: 1.2rem; font-weight: 700; color: white; text-decoration: none; }
+      .logo span { color: #10b981; }
+      
+      .dashboard-layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; margin-top: 70px; }
+      
+      /* Sidebar */
+      .dash-sidebar { background: #1f2937; color: white; padding: 2rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+      .sidebar-link { padding: 0.85rem 1rem; color: #9ca3af; text-decoration: none; border-radius: 8px; font-size: 0.9rem; font-weight: 500; transition: all 0.2s; display: flex; align-items: center; gap: 0.75rem; }
+      .sidebar-link svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+      .sidebar-link.active, .sidebar-link:hover { background: #374151; color: white; }
+      
+      .dash-main { padding: 2.5rem; overflow-y: auto; }
+      
+      .page-header { margin-bottom: 2.5rem; }
+      .page-title { font-family: "Sora", sans-serif; font-size: 1.8rem; font-weight: 700; color: #111827; margin: 0; }
+      .page-sub { color: #6b7280; font-size: 0.95rem; margin-top: 0.4rem; }
+
+      /* Top Stats */
+      .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; }
+      .stat-card { background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #e5e7eb; border-left: 4px solid #10b981; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+      .stat-title { font-size: 0.85rem; text-transform: uppercase; color: #6b7280; font-weight: 600; margin-bottom: 0.5rem; }
+      .stat-value { font-family: "Sora", sans-serif; font-size: 2rem; font-weight: 700; color: #111827; }
+      .stat-trend { font-size: 0.8rem; font-weight: 500; margin-top: 0.5rem; display: flex; align-items: center; gap: 0.25rem; }
+      .trend-up { color: #10b981; }
+
+      /* Dual Panel Layout */
+      .panels-container { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+      
+      .panel { background: white; border-radius: 12px; border: 1px solid #e5e7eb; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+      .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #f3f4f6; padding-bottom: 1rem; }
+      .panel-title { font-family: "Sora", sans-serif; font-size: 1.1rem; font-weight: 600; color: #111827; margin: 0; }
+
+      /* Approvals List */
+      .approval-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid #f3f4f6; }
+      .approval-item:last-child { border-bottom: none; }
+      .pharma-name { font-weight: 600; color: #111827; margin-bottom: 0.2rem; }
+      .pharma-doc { font-size: 0.8rem; color: #3b82f6; text-decoration: none; display: flex; align-items: center; gap: 0.25rem; }
+      
+      .btn-group { display: flex; gap: 0.5rem; }
+      .btn-approve { background: #10b981; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 6px; font-weight: 500; cursor: pointer; font-size: 0.85rem; }
+      .btn-reject { background: #fee2e2; color: #ef4444; border: none; padding: 0.4rem 0.8rem; border-radius: 6px; font-weight: 500; cursor: pointer; font-size: 0.85rem; }
+
+      /* Alerts List */
+      .alert-item { display: flex; gap: 0.75rem; align-items: flex-start; padding: 1rem 0; border-bottom: 1px solid #f3f4f6; }
+      .alert-icon { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+      .alert-icon.warning { background: #fef3c7; color: #d97706; }
+      .alert-icon.danger { background: #fee2e2; color: #ef4444; }
+      .alert-icon svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
+      .alert-text { font-size: 0.85rem; color: #4b5563; line-height: 1.5; }
+      .alert-text strong { color: #111827; }
+      
+      @media (max-width: 1024px) {
+        .panels-container { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 768px) {
+        .dashboard-layout { grid-template-columns: 1fr; }
+        .dash-sidebar { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="homepage.html" class="logo">Pharma<span>Connect</span></a>
+      <div style="display:flex; align-items:center; gap: 1rem; color:white;">
+        <span style="font-size: 0.85rem; background: #374151; padding: 0.3rem 0.8rem; border-radius: 20px;">System Admin</span>
+      </div>
+    </nav>
+
+    <div class="dashboard-layout">
+      <aside class="dash-sidebar">
+        <a href="#" class="sidebar-link active">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          System Overview
+        </a>
+        <a href="#" class="sidebar-link">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          User Management
+        </a>
+        <a href="#" class="sidebar-link">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          Pharmacy Network
+        </a>
+        <a href="#" class="sidebar-link">
+          <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+          Analytics & Reports
+        </a>
+        <a href="#" class="sidebar-link">
+          <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Fraud & Moderation
+        </a>
+      </aside>
+
+      <main class="dash-main">
+        <div class="page-header">
+          <h1 class="page-title">Master Control Panel</h1>
+          <p class="page-sub">Monitor platform health, verify new vendors, and oversee system analytics.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-title">Total Patients</div>
+            <div class="stat-value">12,450</div>
+            <div class="stat-trend trend-up">↑ 14% vs last month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Verified Pharmacies</div>
+            <div class="stat-value">512</div>
+            <div class="stat-trend trend-up">↑ 3 new this week</div>
+          </div>
+          <div class="stat-card" style="border-left-color: #3b82f6;">
+            <div class="stat-title">Platform Transactions</div>
+            <div class="stat-value">₹8.4M</div>
+            <div class="stat-trend">Total processed volume</div>
+          </div>
+          <div class="stat-card" style="border-left-color: #ef4444;">
+            <div class="stat-title">Emergency Flags (24H)</div>
+            <div class="stat-value">45</div>
+            <div class="stat-trend" style="color: #ef4444;">Critical response handled</div>
+          </div>
+        </div>
+
+        <div class="panels-container">
+          
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Pending Pharmacy Approvals</h2>
+              <a href="#" style="font-size: 0.85rem; color: #10b981; text-decoration: none; font-weight: 500;">View All Requests &rarr;</a>
+            </div>
+            
+            <div class="approval-item">
+              <div>
+                <div class="pharma-name">City Care Medicals</div>
+                <div style="font-size: 0.8rem; color: #6b7280; margin-bottom: 0.4rem;">Location: Andheri West · App Date: May 20, 2026</div>
+                <a href="#" class="pharma-doc">
+                  <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                  View License & Registration PDF
+                </a>
+              </div>
+              <div class="btn-group">
+                <button class="btn-reject" onclick="this.parentElement.parentElement.style.display='none'">Reject</button>
+                <button class="btn-approve" onclick="this.parentElement.parentElement.style.display='none'">Approve</button>
+              </div>
+            </div>
+
+            <div class="approval-item">
+              <div>
+                <div class="pharma-name">Sanjeevani Wellness</div>
+                <div style="font-size: 0.8rem; color: #6b7280; margin-bottom: 0.4rem;">Location: Vasai East · App Date: May 19, 2026</div>
+                <a href="#" class="pharma-doc">
+                  <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                  View License & Registration PDF
+                </a>
+              </div>
+              <div class="btn-group">
+                <button class="btn-reject" onclick="this.parentElement.parentElement.style.display='none'">Reject</button>
+                <button class="btn-approve" onclick="this.parentElement.parentElement.style.display='none'">Approve</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">System Alerts</h2>
+            </div>
+            
+            <div class="alert-item">
+              <div class="alert-icon danger">
+                <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              </div>
+              <div class="alert-text">
+                <strong>Fraud Detection:</strong> 15 fake reviews flagged originating from the same IP address for 'Apollo Wellness'.
+                <div style="margin-top: 0.3rem;"><a href="#" style="color: #ef4444; text-decoration: none; font-weight: 500;">Review Logs</a></div>
+              </div>
+            </div>
+
+            <div class="alert-item">
+              <div class="alert-icon warning">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              </div>
+              <div class="alert-text">
+                <strong>Server Load:</strong> Map API requests spiking unusually high in the Mumbai region. Scaling backend nodes.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

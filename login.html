@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login – PharmaConnect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+    <style>
+      nav { display: none; }
+
+      @keyframes meshShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+      @keyframes blobMorph1 { 0%,100% { border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; transform: translate(0,0) scale(1); } 33% { border-radius: 40% 60% 30% 70% / 60% 30% 70% 40%; transform: translate(30px,-20px) scale(1.05); } 66% { border-radius: 55% 45% 65% 35% / 35% 65% 45% 55%; transform: translate(-20px,25px) scale(0.97); } }
+      @keyframes blobMorph2 { 0%,100% { border-radius: 40% 60% 70% 30% / 60% 40% 60% 40%; transform: translate(0,0) scale(1); } 33% { border-radius: 70% 30% 40% 60% / 30% 70% 30% 70%; transform: translate(-25px,15px) scale(1.08); } 66% { border-radius: 50% 50% 60% 40% / 50% 60% 40% 50%; transform: translate(20px,-30px) scale(0.95); } }
+      @keyframes blobMorph3 { 0%,100% { border-radius: 70% 30% 50% 50% / 40% 60% 40% 60%; transform: translate(0,0) scale(1); } 50% { border-radius: 30% 70% 70% 30% / 60% 40% 60% 40%; transform: translate(15px,20px) scale(1.1); } }
+      @keyframes floatDot { 0%,100% { transform: translateY(0px) rotate(0deg); opacity: 0.6; } 50% { transform: translateY(-18px) rotate(180deg); opacity: 1; } }
+      @keyframes panelGradient { 0% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } 100% { background-position: 0% 0%; } }
+      @keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+      @keyframes fadeUp { from { transform: translateY(28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+      
+      body { min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; margin: 0; background-color: #f7faf8; }
+      .auth-wrap { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+
+      .auth-panel { position: relative; padding: 3rem; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; background: linear-gradient(135deg, #04342c 0%, #0f6e56 30%, #1d9e75 60%, #085041 80%, #04342c 100%); background-size: 300% 300%; animation: panelGradient 10s ease infinite; }
+      .blob { position: absolute; border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; pointer-events: none; will-change: border-radius, transform; }
+      .blob-1 { width: 420px; height: 420px; top: -140px; right: -140px; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.03) 70%); animation: blobMorph1 14s ease-in-out infinite; }
+      .blob-2 { width: 320px; height: 320px; bottom: -100px; left: -100px; background: radial-gradient(circle, rgba(239,159,39,0.18) 0%, rgba(239,159,39,0.04) 70%); animation: blobMorph2 18s ease-in-out infinite; }
+      .blob-3 { width: 160px; height: 160px; top: 42%; left: 12%; background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%); animation: blobMorph3 11s ease-in-out infinite; }
+      .fdot { position: absolute; border-radius: 50%; pointer-events: none; }
+      .fdot-1 { width: 8px; height: 8px; background: rgba(239,159,39,0.6); top: 22%; left: 18%; animation: floatDot 4s ease-in-out infinite; }
+      .fdot-2 { width: 5px; height: 5px; background: rgba(255,255,255,0.4); top: 55%; right: 16%; animation: floatDot 5.5s ease-in-out infinite 1s; }
+      .fdot-3 { width: 6px; height: 6px; background: rgba(159,225,203,0.5); bottom: 28%; left: 28%; animation: floatDot 3.8s ease-in-out infinite 0.5s; }
+      .fdot-4 { width: 4px; height: 4px; background: rgba(239,159,39,0.4); top: 70%; left: 62%; animation: floatDot 6s ease-in-out infinite 2s; }
+      .fdot-5 { width: 7px; height: 7px; background: rgba(255,255,255,0.25); top: 35%; right: 28%; animation: floatDot 4.5s ease-in-out infinite 1.5s; }
+      .panel-shimmer-line { position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), rgba(239,159,39,0.4), rgba(255,255,255,0.2), transparent); background-size: 200% 100%; animation: shimmer 4s linear infinite; top: 45%; pointer-events: none; }
+
+      .panel-logo { display: flex; align-items: center; gap: 0.6rem; font-family: "Sora", sans-serif; font-size: 1.25rem; font-weight: 700; color: white; text-decoration: none; letter-spacing: -0.5px; position: relative; z-index: 1; }
+      .panel-logo .dot { color: #fde68a; }
+      .panel-logo-icon { width: 36px; height: 36px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px); transition: background 0.3s; }
+      .panel-logo:hover .panel-logo-icon { background: rgba(255,255,255,0.25); }
+      .panel-logo-icon svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+      .panel-body { position: relative; z-index: 1; }
+      .panel-eyebrow { display: inline-flex; align-items: center; gap: 0.45rem; background: rgba(255,255,255,0.1); color: #d1fae5; border: 1px solid rgba(255,255,255,0.18); border-radius: 100px; padding: 0.32rem 0.9rem; font-size: 0.78rem; font-weight: 500; margin-bottom: 1.5rem; backdrop-filter: blur(4px); }
+      .panel-eyebrow .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74,222,128,0.4); animation: livePulse 2s ease-out infinite; }
+      @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,0.5); } 70% { box-shadow: 0 0 0 7px rgba(74,222,128,0); } 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } }
+
+      .panel-heading { font-family: "Sora", sans-serif; font-size: clamp(1.9rem, 2.5vw, 2.5rem); font-weight: 800; line-height: 1.12; letter-spacing: -1.2px; color: white; margin-bottom: 1rem; }
+      .panel-heading em { font-style: normal; color: #fef3c7; }
+      .panel-sub { font-size: 0.93rem; color: rgba(255,255,255,0.6); line-height: 1.8; font-weight: 300; margin-bottom: 2.5rem; max-width: 360px; }
+      .panel-perks { list-style: none; display: flex; flex-direction: column; gap: 0.9rem; padding: 0; margin: 0; }
+      .panel-perks li { display: flex; align-items: center; gap: 0.75rem; color: rgba(255,255,255,0.78); font-size: 0.88rem; animation: fadeUp 0.6s ease both; }
+      .panel-perks li:nth-child(1) { animation-delay: 0.5s; }
+      .panel-perks li:nth-child(2) { animation-delay: 0.65s; }
+      .panel-perks li:nth-child(3) { animation-delay: 0.8s; }
+      .panel-perks li:nth-child(4) { animation-delay: 0.95s; }
+      .perk-icon { width: 34px; height: 34px; border-radius: 9px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.25s, transform 0.2s; }
+      .panel-perks li:hover .perk-icon { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+      .perk-icon svg { width: 15px; height: 15px; fill: none; stroke: #d1fae5; stroke-width: 2; stroke-linecap: round; }
+      .panel-footer-note { position: relative; z-index: 1; font-size: 0.78rem; color: rgba(255,255,255,0.3); }
+
+      .auth-form-side { display: flex; align-items: center; justify-content: center; padding: 2.5rem 1.5rem; position: relative; overflow: hidden; background: linear-gradient(-45deg, #e1f5ee, #f7faf8, #faeeda, #e1f5ef, #f7faf8, #faeeda); background-size: 400% 400%; animation: meshShift 14s ease infinite; }
+      .auth-form-side::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(247,250,248,0.75) 0%, rgba(247,250,248,0.35) 100%); pointer-events: none; z-index: 0; }
+
+      .mobile-logo { display: none; align-items: center; gap: 0.5rem; font-family: "Sora", sans-serif; font-size: 1.2rem; font-weight: 700; color: #0f6e56; text-decoration: none; letter-spacing: -0.5px; margin-bottom: 2rem; width: 100%; justify-content: center; }
+      .mobile-logo-icon { width: 32px; height: 32px; background: #1d9e75; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+      .mobile-logo-icon svg { width: 17px; height: 17px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+      .form-card { width: 100%; max-width: 420px; position: relative; z-index: 1; box-sizing: border-box; background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 2px solid #1d9e75; border-radius: 24px; padding: 2.5rem 2.25rem; box-shadow: 0 8px 32px rgba(29,158,117,0.18), 0 2px 8px rgba(0,0,0,0.08); animation: fadeUp 0.55s 0.1s ease both; }
+      .form-title { display: flex; align-items: center; gap: 0.6rem; font-family: "Sora", sans-serif; font-size: 1.65rem; font-weight: 700; color: #111827; letter-spacing: -0.5px; margin-bottom: 0.35rem; animation: fadeUp 0.5s 0.25s ease both; }
+      .form-sub { font-size: 0.9rem; color: #1f2937; font-weight: 300; margin-bottom: 1.75rem; animation: fadeUp 0.5s 0.35s ease both; }
+      .form-sub a { color: #1d9e75; text-decoration: none; font-weight: 600; }
+      .form-sub a:hover { text-decoration: underline; }
+
+      .social-btn { width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 0.65rem; padding: 0.8rem 1.5rem; border: 1.5px solid rgba(211,209,199,0.8); border-radius: 12px; background: white; font-family: "DM Sans", sans-serif; font-size: 0.92rem; font-weight: 500; color: #111827; cursor: pointer; text-decoration: none; transition: border-color 0.25s, box-shadow 0.25s, transform 0.18s; position: relative; overflow: hidden; animation: fadeUp 0.5s 0.45s ease both; }
+      .social-btn:hover { border-color: #1d9e75; box-shadow: 0 6px 20px rgba(29,158,117,0.12); transform: translateY(-2px); }
+      .social-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+      .divider { display: flex; align-items: center; gap: 1rem; margin: 1.4rem 0; color: #9ca3af; font-size: 0.8rem; animation: fadeUp 0.5s 0.55s ease both; }
+      .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+
+      .field-group { margin-bottom: 1.25rem; display: flex; flex-direction: column; }
+      .field-group:nth-child(1) { animation: fadeUp 0.5s 0.6s ease both; }
+      .field-group:nth-child(2) { animation: fadeUp 0.5s 0.7s ease both; }
+      .field-label { font-size: 0.85rem; font-weight: 600; color: #111827; margin-bottom: 0.5rem; }
+      .field-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+      .field-icon { position: absolute; left: 1rem; width: 16px; height: 16px; stroke: #9ca3af; fill: none; stroke-width: 2; stroke-linecap: round; pointer-events: none; transition: stroke 0.25s; }
+      .field-input { width: 100%; box-sizing: border-box; padding: 0.8rem 1rem 0.8rem 2.6rem; border: 1.5px solid rgba(211,209,199,0.8); border-radius: 11px; background: white; font-family: "DM Sans", sans-serif; font-size: 0.95rem; color: #111827; transition: border-color 0.25s, box-shadow 0.25s; outline: none; }
+      .field-input::placeholder { color: #9ca3af; }
+      .field-input:focus { border-color: #1d9e75; box-shadow: 0 0 0 3px rgba(29,158,117,0.15); }
+      .field-wrap:focus-within .field-icon { stroke: #1d9e75; }
+      .field-input.with-toggle { padding-right: 3rem; }
+
+      .toggle-pw { position: absolute; right: 1rem; background: none; border: none; cursor: pointer; padding: 0; color: #9ca3af; display: flex; align-items: center; transition: color 0.2s; }
+      .toggle-pw:hover { color: #1d9e75; }
+      .toggle-pw svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+      .field-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; animation: fadeUp 0.5s 0.8s ease both; }
+      .check-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #1f2937; cursor: pointer; }
+      .check-label input[type="checkbox"] { appearance: none; width: 18px; height: 18px; border: 1.5px solid #9ca3af; border-radius: 5px; background: white; cursor: pointer; position: relative; flex-shrink: 0; margin: 0; transition: all 0.2s; }
+      .check-label input[type="checkbox"]:checked { background: #1d9e75; border-color: #1d9e75; }
+      .check-label input[type="checkbox"]:checked::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 9px; border: 2px solid white; border-top: none; border-left: none; transform: rotate(45deg); }
+      .forgot-link { display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; color: #1d9e75; text-decoration: none; font-weight: 600; }
+      .forgot-link:hover { text-decoration: underline; }
+
+      .submit-btn { width: 100%; box-sizing: border-box; padding: 0.95rem 1.5rem; background: linear-gradient(135deg, #1d9e75 0%, #0f6e56 100%) !important; color: #ffffff !important; display: flex; align-items: center; justify-content: center; gap: 0.5rem; border: none; border-radius: 12px; font-family: "DM Sans", sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 20px rgba(29,158,117,0.3); transition: transform 0.18s, box-shadow 0.25s; position: relative; overflow: hidden; animation: fadeUp 0.5s 0.9s ease both; z-index: 5; }
+      .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(29,158,117,0.45); }
+      .submit-btn svg { width: 18px; height: 18px; stroke: #ffffff; fill: none; stroke-width: 2.5; stroke-linecap: round; transition: transform 0.2s; }
+      .submit-btn:hover svg { transform: translateX(3px); }
+
+      @media (max-width: 992px) {
+        .auth-wrap { grid-template-columns: 1fr; }
+        .auth-panel { display: none; }
+        .auth-form-side { padding: 4rem 1rem; min-height: 100vh; flex-direction: column; justify-content: flex-start; }
+        .mobile-logo { display: flex; }
+        .form-card { padding: 2rem 1.5rem; box-shadow: 0 4px 24px rgba(0,0,0,0.06); border-radius: 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-wrap">
+      <aside class="auth-panel">
+        <div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div>
+        <div class="fdot fdot-1"></div><div class="fdot fdot-2"></div><div class="fdot fdot-3"></div><div class="fdot fdot-4"></div><div class="fdot fdot-5"></div>
+        <div class="panel-shimmer-line"></div>
+
+        <a href="homepage.html" class="panel-logo">
+          <div class="panel-logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+          Pharma<span class="dot">Connect</span>
+        </a>
+
+        <div class="panel-body">
+          <div class="panel-eyebrow"><span class="live-dot"></span> Trusted by 10,000+ users</div>
+          <h2 class="panel-heading">Healthcare access,<br /><em>instantly</em> simplified.</h2>
+          <p class="panel-sub">Sign in to search live medicine availability, compare prices, and connect with nearby pharmacies — all in one place.</p>
+          <ul class="panel-perks">
+            <li><div class="perk-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>Real-time stock across 500+ pharmacies</li>
+            <li><div class="perk-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>Compare prices, save on every order</li>
+            <li><div class="perk-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>Emergency requests flagged &amp; prioritised</li>
+            <li><div class="perk-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>Digital prescription upload &amp; verification</li>
+          </ul>
+        </div>
+        <p class="panel-footer-note">© 2026 PharmaConnect. All rights reserved.</p>
+      </aside>
+
+      <main class="auth-form-side">
+        <a href="homepage.html" class="mobile-logo">
+          <div class="mobile-logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+          PharmaConnect
+        </a>
+
+        <div class="form-card">
+          <div class="form-title"><svg width="28" height="28" fill="none" stroke="#1d9e75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M16 3v4a2 2 0 0 1-2 2H3"/></svg> Welcome back</div>
+          <p class="form-sub">Don't have an account? <a href="signup.html">Sign up free</a></p>
+
+          <a href="#" class="social-btn">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.84z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+            </svg>
+            Continue with Google
+          </a>
+
+          <div class="divider">or sign in with email</div>
+
+          <form onsubmit="handleLogin(event)">
+            <div class="field-group">
+              <label class="field-label" for="email">Email address</label>
+              <div class="field-wrap">
+                <svg class="field-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <input class="field-input" id="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="password">Password</label>
+              <div class="field-wrap">
+                <svg class="field-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <input class="field-input with-toggle" id="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+                <button class="toggle-pw" type="button" aria-label="Show password" onclick="togglePw('password',this)">
+                  <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label class="check-label"><input type="checkbox" /> Remember me</label>
+              <a href="#" class="forgot-link"><svg width="16" height="16" fill="none" stroke="#1d9e75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg> Forgot password?</a>
+            </div>
+
+            <button class="submit-btn" type="submit">
+              <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg> Sign In
+            </button>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      function togglePw(id, btn) {
+        const input = document.getElementById(id);
+        const isText = input.type === 'text';
+        input.type = isText ? 'password' : 'text';
+        btn.querySelector('svg').innerHTML = isText
+          ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+          : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+      }
+
+      // Simulated Router for Prototype Phase
+      function handleLogin(e) {
+        e.preventDefault(); 
+        // Redirecting to Patient Dashboard as default test flow
+        window.location.href = 'patient-dashboard.html';
+      }
+    </script>
+  </body>
+</html>

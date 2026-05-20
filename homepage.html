@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PharmaConnect – Medicine Availability Made Simple</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="root.css">
+    <style>
+      /* ── NAV ── */
+      nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1rem 4rem; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(14px); border-bottom: 1px solid var(--gray-100); animation: slideDown 0.5s ease both; }
+      .logo { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; color: var(--teal-600); text-decoration: none; letter-spacing: -0.5px; }
+      .logo .dot { color: var(--amber-200); }
+      .logo-icon { width: 34px; height: 34px; background: var(--teal-400); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+      .logo-icon svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; }
+      .nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; margin: 0; padding: 0; }
+      .nav-links a { text-decoration: none; color: var(--gray-800); font-size: 0.95rem; font-weight: 500; transition: color 0.2s; }
+      .nav-links a:hover { color: var(--teal-400); }
+      .nav-cta { background: var(--teal-400); color: white !important; padding: 0.6rem 1.4rem; border-radius: 8px; font-weight: 600; transition: all 0.2s; }
+      .nav-cta:hover { background: var(--teal-600); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+      /* ── HERO ── */
+      .hero { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 0.9fr; align-items: center; gap: 4rem; padding: 8rem 4rem 4rem; position: relative; overflow: hidden; background: var(--bg-primary); }
+      .hero-bg-circle { position: absolute; border-radius: 50%; background: var(--teal-50); z-index: 0; }
+      .hero-bg-circle.c1 { width: 600px; height: 600px; top: -100px; right: -150px; opacity: 0.7; }
+      .hero-bg-circle.c2 { width: 300px; height: 300px; bottom: 80px; left: -80px; opacity: 0.5; }
+      .hero-bg-dot { position: absolute; z-index: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--amber-100); }
+      .hero-content { position: relative; z-index: 1; animation: fadeUp 0.7s 0.1s ease both; }
+      
+      .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--teal-50); color: var(--teal-600); border: 1px solid var(--teal-100); border-radius: 100px; padding: 0.4rem 1rem; font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem; }
+      .hero-badge span { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-400); display: inline-block; animation: pulse 2s infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; box-shadow: 0 0 0 4px rgba(29,158,117,0.2); } }
+
+      h1 { font-family: var(--font-heading); font-size: clamp(2.4rem, 4vw, 3.8rem); font-weight: 800; line-height: 1.15; letter-spacing: -1.5px; color: var(--gray-900); margin-bottom: 1.25rem; }
+      h1 em { font-style: normal; color: var(--teal-400); }
+      h1 .accent-line { position: relative; display: inline-block; }
+      h1 .accent-line::after { content: ""; position: absolute; left: 0; bottom: 4px; width: 100%; height: 6px; background: var(--amber-200); border-radius: 3px; z-index: -1; }
+
+      .hero-sub { font-size: 1.1rem; color: var(--gray-800); line-height: 1.8; max-width: 520px; margin-bottom: 2.5rem; font-weight: 400; }
+      .hero-actions { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+      .btn-secondary { display: flex; align-items: center; gap: 0.5rem; color: var(--gray-800); font-weight: 600; text-decoration: none; transition: color 0.2s; }
+      .btn-secondary:hover { color: var(--teal-400); }
+      .btn-secondary svg { width: 20px; height: 20px; }
+
+      .hero-stats { display: flex; gap: 3rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--gray-100); }
+      .stat-num { font-family: var(--font-heading); font-size: 1.8rem; font-weight: 700; color: var(--teal-600); }
+      .stat-label { font-size: 0.85rem; color: var(--gray-800); text-transform: uppercase; font-weight: 600; letter-spacing: 1px; margin-top: 0.25rem; }
+
+      /* ── HERO VISUAL (PHONE) ── */
+      .hero-visual { position: relative; z-index: 1; animation: fadeUp 0.7s 0.25s ease both; display: flex; justify-content: center; }
+      .phone-frame { background: white; border-radius: 32px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--gray-100); width: 320px; position: relative; overflow: hidden; }
+      
+      .float-card { position: absolute; background: white; border-radius: 14px; padding: 0.75rem 1rem; box-shadow: var(--shadow-lg); font-size: 0.85rem; z-index: 5; animation: floatBob 4s ease-in-out infinite; }
+      @keyframes floatBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+      .fc1 { top: 40px; right: -40px; display: flex; align-items: center; gap: 0.75rem; }
+      .fc2 { bottom: 80px; left: -60px; animation-delay: 2s; }
+      .fc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal-400); }
+      .fc-label { font-weight: 600; color: var(--gray-900); }
+      .fc-sub { color: var(--gray-800); font-size: 0.75rem; }
+      .fc-num { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 700; color: var(--teal-600); }
+
+      .phone-status { background: var(--teal-600); padding: 1.25rem 1.25rem 0.75rem; display: flex; justify-content: space-between; align-items: center; color: white; }
+      .phone-status .app-name { font-family: var(--font-heading); font-size: 1.05rem; font-weight: 600; }
+      .phone-status .notif-icon { color: var(--teal-100); font-size: 0.8rem; font-weight: 500; }
+      .phone-search { background: var(--teal-600); padding: 0 1.25rem 1.25rem; }
+      .search-bar { background: white; border-radius: 10px; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: var(--gray-800); font-size: 0.9rem; font-weight: 500; }
+      .search-bar svg { width: 16px; height: 16px; stroke: var(--teal-400); fill: none; stroke-width: 2; }
+      
+      .phone-body { padding: 1.25rem; background: var(--bg-primary); }
+      .section-label { font-size: 0.75rem; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; color: var(--gray-800); margin-bottom: 1rem; }
+      .pharmacy-card { background: white; border-radius: 12px; padding: 1rem; display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; border: 1px solid var(--gray-100); }
+      .pharmacy-card.active { border-color: var(--teal-400); box-shadow: var(--shadow-sm); }
+      .pharmacy-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .pharmacy-icon svg { width: 20px; height: 20px; fill: none; stroke-width: 2; stroke-linecap: round; }
+      .pi-teal { background: var(--teal-50); stroke: var(--teal-400); }
+      .pi-amber { background: var(--amber-50); stroke: var(--amber-400); }
+      .pi-coral { background: var(--coral-50); stroke: var(--coral-400); }
+      
+      .pharmacy-info { flex: 1; }
+      .pharmacy-name { font-weight: 600; font-size: 0.95rem; color: var(--gray-900); }
+      .pharmacy-meta { font-size: 0.75rem; color: var(--gray-800); margin-top: 0.2rem;}
+      .pharmacy-right { text-align: right; }
+      .avail-badge { font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 100px; }
+      .price-tag { font-family: var(--font-heading); font-size: 0.95rem; font-weight: 700; color: var(--gray-900); margin-top: 0.4rem; }
+
+      .emergency-btn { width: 100%; background: var(--coral-400); color: white; border: none; border-radius: 10px; padding: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
+      .emergency-btn svg { width: 18px; height: 18px; fill: none; stroke: white; stroke-width: 2; }
+
+      /* ── SECTIONS ── */
+      .section { padding: 6rem 4rem; max-width: 1200px; margin: 0 auto; }
+      .section-header { text-align: center; margin-bottom: 4rem; }
+      .section-eyebrow { display: inline-block; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--teal-400); margin-bottom: 1rem; }
+      h2 { font-family: var(--font-heading); font-size: clamp(2rem, 3vw, 2.6rem); font-weight: 700; line-height: 1.2; letter-spacing: -1px; color: var(--gray-900); margin-bottom: 1rem; }
+      .section-desc { font-size: 1.1rem; color: var(--gray-800); max-width: 600px; margin: 0 auto; }
+
+      /* Steps */
+      .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+      .step-card { background: white; border-radius: 20px; padding: 2.5rem; border: 1px solid var(--gray-100); position: relative; transition: all 0.3s; }
+      .step-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); border-color: var(--teal-200); }
+      .step-card::before { content: attr(data-step); position: absolute; top: 1rem; right: 1.5rem; font-family: var(--font-heading); font-size: 4rem; font-weight: 800; color: var(--bg-primary); line-height: 1; z-index: 0; }
+      .step-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; position: relative; z-index: 1;}
+      .step-icon svg { width: 28px; height: 28px; fill: none; stroke-width: 2; stroke-linecap: round; }
+      .si-teal { background: var(--teal-50); stroke: var(--teal-400); }
+      .si-amber { background: var(--amber-50); stroke: var(--amber-400); }
+      .si-coral { background: var(--coral-50); stroke: var(--coral-400); }
+      .step-title { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; color: var(--gray-900); margin-bottom: 0.75rem; position: relative; z-index: 1;}
+      .step-desc { font-size: 0.95rem; color: var(--gray-800); line-height: 1.7; position: relative; z-index: 1;}
+
+      /* Features */
+      .features-section { background: var(--teal-900); padding: 6rem 4rem; }
+      .features-section h2 { color: white; }
+      .features-section .section-eyebrow { color: var(--teal-100); }
+      .features-section .section-desc { color: rgba(255, 255, 255, 0.7); }
+      .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; max-width: 1200px; margin: 0 auto; }
+      .feature-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 18px; padding: 2rem; transition: all 0.3s; }
+      .feature-card:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-4px); }
+      .feature-card.wide { grid-column: span 2; }
+      .feat-icon { width: 48px; height: 48px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; }
+      .feat-icon svg { width: 24px; height: 24px; fill: none; stroke: var(--teal-100); stroke-width: 2; stroke-linecap: round; }
+      .feature-card.emerg .feat-icon { background: rgba(216, 90, 48, 0.2); }
+      .feature-card.emerg .feat-icon svg { stroke: var(--coral-100); }
+      .feat-title { font-family: var(--font-heading); font-size: 1.15rem; font-weight: 600; color: white; margin-bottom: 0.75rem; }
+      .feat-desc { font-size: 0.95rem; color: rgba(255, 255, 255, 0.6); line-height: 1.7; }
+      .feat-tag { display: inline-block; margin-top: 1rem; background: rgba(29, 158, 117, 0.25); color: var(--teal-100); font-size: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 100px; font-weight: 600; }
+      .feat-tag.orange { background: rgba(239, 159, 39, 0.2); color: var(--amber-100); }
+      .feat-tag.red { background: rgba(216, 90, 48, 0.2); color: var(--coral-100); }
+
+      /* Users */
+      .users-section { padding: 6rem 4rem; max-width: 1200px; margin: 0 auto;}
+      .users-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+      .user-card { border-radius: 20px; padding: 2.5rem 2rem; transition: transform 0.3s; }
+      .user-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-md); }
+      .uc-teal { background: white; border: 2px solid var(--teal-100); }
+      .uc-amber { background: white; border: 2px solid var(--amber-100); }
+      .uc-coral { background: white; border: 2px solid var(--coral-100); }
+      .user-avatar { width: 72px; height: 72px; border-radius: 50%; margin: 0 0 1.5rem; display: flex; align-items: center; justify-content: center; }
+      .ua-teal { background: var(--teal-50); }
+      .ua-amber { background: var(--amber-50); }
+      .ua-coral { background: var(--coral-50); }
+      .user-avatar svg { width: 32px; height: 32px; fill: none; stroke-width: 2; stroke-linecap: round; }
+      .ua-teal svg { stroke: var(--teal-600); }
+      .ua-amber svg { stroke: var(--amber-400); }
+      .ua-coral svg { stroke: var(--coral-400); }
+      .user-title { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 700; color: var(--gray-900); margin-bottom: 0.75rem; }
+      .user-desc { font-size: 0.95rem; color: var(--gray-800); line-height: 1.7; margin-bottom: 1.5rem; }
+      .user-perks { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+      .user-perks li { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; font-weight: 500; color: var(--gray-900); }
+      .perk-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+      .pd-teal { background: var(--teal-400); }
+      .pd-amber { background: var(--amber-400); }
+      .pd-coral { background: var(--coral-400); }
+
+      /* CTA */
+      .cta-section { background: linear-gradient(135deg, var(--teal-600), var(--teal-900)); padding: 5rem 4rem; text-align: center; }
+      .cta-section h2 { color: white; margin-bottom: 1rem; }
+      .cta-section p { color: rgba(255, 255, 255, 0.8); margin-bottom: 2.5rem; font-size: 1.1rem; }
+      .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+      .btn-white { background: white; color: var(--teal-600); padding: 1rem 2.5rem; border-radius: 10px; font-weight: 600; text-decoration: none; transition: all 0.2s; box-shadow: var(--shadow-sm); }
+      .btn-white:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+      .btn-outline-white { border: 2px solid rgba(255, 255, 255, 0.4); color: white; padding: 1rem 2.5rem; border-radius: 10px; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+      .btn-outline-white:hover { border-color: white; background: rgba(255, 255, 255, 0.1); }
+
+      /* Footer */
+      footer { background: var(--gray-900); color: rgba(255, 255, 255, 0.6); padding: 4rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2rem; }
+      .footer-logo { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 700; color: white; }
+      .footer-logo span { color: var(--amber-200); }
+      .footer-links { display: flex; gap: 2rem; }
+      .footer-links a { color: rgba(255, 255, 255, 0.6); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.2s; }
+      .footer-links a:hover { color: white; }
+
+      @media (max-width: 992px) {
+        .hero { grid-template-columns: 1fr; text-align: center; padding: 8rem 2rem 4rem; }
+        .hero-actions, .hero-stats { justify-content: center; }
+        .hero-visual { margin-top: 2rem; }
+        .steps-grid, .features-grid, .users-grid { grid-template-columns: 1fr; }
+        .feature-card.wide { grid-column: span 1; }
+        .section, .features-section, .users-section, .cta-section { padding: 4rem 2rem; }
+        footer { padding: 3rem 2rem; flex-direction: column; text-align: center; justify-content: center; }
+        nav { padding: 1rem 2rem; }
+        .nav-links { display: none; } /* Hide on mobile for MVP */
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="homepage.html" class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        </div>
+        Pharma<span class="dot">Connect</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="signup.html" class="nav-cta">Get Started</a></li>
+      </ul>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-bg-circle c1"></div>
+      <div class="hero-bg-circle c2"></div>
+      <div class="hero-bg-dot" style="top: 30%; left: 48%"></div>
+      <div class="hero-bg-dot" style="top: 60%; left: 52%; background: var(--teal-100); width: 12px; height: 12px;"></div>
+
+      <div class="hero-content">
+        <div class="hero-badge"><span></span> Real-time medicine discovery</div>
+        <h1>Find Your <em>Medicine</em><br />Before the <span class="accent-line">Emergency</span><br />Hits</h1>
+        <p class="hero-sub">
+          PharmaConnect links you to nearby pharmacies with live stock updates,
+          price comparisons, and emergency medicine support — all in one place.
+        </p>
+        <div class="hero-actions">
+          <a href="search.html" class="btn-primary">Find Medicines Near You</a>
+          <a href="#how" class="btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10" /><polygon points="10 8 16 12 10 16 10 8" /></svg>
+            See how it works
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="stat-num">500+</div>
+            <div class="stat-label">Pharmacies Listed</div>
+          </div>
+          <div>
+            <div class="stat-num">10K+</div>
+            <div class="stat-label">Medicines Tracked</div>
+          </div>
+          <div>
+            <div class="stat-num">24/7</div>
+            <div class="stat-label">Emergency Support</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="phone-frame">
+          <div class="float-card fc1">
+            <div class="fc-dot green"></div>
+            <div>
+              <div class="fc-label">Available Now</div>
+              <div class="fc-sub">MedPlus Pharmacy · 0.4km</div>
+            </div>
+          </div>
+          <div class="float-card fc2">
+            <div class="fc-num">₹42</div>
+            <div>
+              <div class="fc-label">Best Price</div>
+              <div class="fc-sub">Paracetamol 500mg</div>
+            </div>
+          </div>
+
+          <div class="phone-status">
+            <span class="app-name">PharmaConnect</span>
+            <span class="notif-icon">📍 Bhayandhar, MH</span>
+          </div>
+          <div class="phone-search">
+            <div class="search-bar">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></svg>
+              <span>Azithromycin 500mg</span>
+            </div>
+          </div>
+          <div class="phone-body">
+            <div class="section-label">Nearby Pharmacies · 3 found</div>
+
+            <div class="pharmacy-card active">
+              <div class="pharmacy-icon pi-teal"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg></div>
+              <div class="pharmacy-info">
+                <div class="pharmacy-name">MedPlus Pharmacy</div>
+                <div class="pharmacy-meta">⭐ 4.8 · 0.4 km · Open</div>
+              </div>
+              <div class="pharmacy-right">
+                <div class="avail-badge" style="background:var(--teal-50); color:var(--teal-600);">In Stock</div>
+                <div class="price-tag">₹42</div>
+              </div>
+            </div>
+
+            <div class="pharmacy-card">
+              <div class="pharmacy-icon pi-amber"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg></div>
+              <div class="pharmacy-info">
+                <div class="pharmacy-name">Apollo Pharmacy</div>
+                <div class="pharmacy-meta">⭐ 4.5 · 1.1 km · Open</div>
+              </div>
+              <div class="pharmacy-right">
+                <div class="avail-badge" style="background:var(--amber-50); color:var(--amber-400);">Low Stock</div>
+                <div class="price-tag">₹48</div>
+              </div>
+            </div>
+
+            <div class="pharmacy-card">
+              <div class="pharmacy-icon pi-coral"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg></div>
+              <div class="pharmacy-info">
+                <div class="pharmacy-name">City Medicals</div>
+                <div class="pharmacy-meta">⭐ 4.2 · 2.3 km · Closed</div>
+              </div>
+              <div class="pharmacy-right">
+                <div class="avail-badge" style="background:var(--coral-50); color:var(--coral-400);">Out of Stock</div>
+                <div class="price-tag">₹39</div>
+              </div>
+            </div>
+
+            <button class="emergency-btn">
+              <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+              Emergency Request
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">How it works</span>
+        <h2>Three Simple Steps to Your Medicine</h2>
+        <p class="section-desc">No more wandering pharmacy to pharmacy. PharmaConnect gets you what you need, fast.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card reveal" data-step="01">
+          <div class="step-icon si-teal"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></svg></div>
+          <div class="step-title">Search Your Medicine</div>
+          <p class="step-desc">Type the medicine name or scan your prescription. Our database covers 10,000+ medicines with real-time stock data.</p>
+        </div>
+        <div class="step-card reveal" data-step="02" style="transition-delay: 0.1s">
+          <div class="step-icon si-amber"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg></div>
+          <div class="step-title">Discover Nearby Pharmacies</div>
+          <p class="step-desc">See pharmacies on a live map sorted by distance, availability, and price. Compare all options at a glance.</p>
+        </div>
+        <div class="step-card reveal" data-step="03" style="transition-delay: 0.2s">
+          <div class="step-icon si-coral"><svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12" /><rect x="2" y="7" width="20" height="5" /><path d="M12 22V7" /><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" /><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" /></svg></div>
+          <div class="step-title">Reserve or Get Delivery</div>
+          <p class="step-desc">Book your medicine for pickup or request home delivery. Track your order in real time until it arrives.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="features-section" id="features">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">Platform Features</span>
+        <h2>Built for Every Healthcare Need</h2>
+        <p class="section-desc">From routine prescriptions to critical emergencies, PharmaConnect has you covered.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <div class="feat-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></svg></div>
+          <div class="feat-title">Real-Time Stock Availability</div>
+          <p class="feat-desc">Pharmacies update their inventory live. You see exactly what's in stock before stepping out the door.</p>
+          <span class="feat-tag">Live Updates</span>
+        </div>
+        <div class="feature-card reveal" style="transition-delay: 0.1s">
+          <div class="feat-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg></div>
+          <div class="feat-title">Price Comparison</div>
+          <p class="feat-desc">Compare medicine prices across multiple pharmacies and always get the best deal nearby.</p>
+          <span class="feat-tag orange">Save Money</span>
+        </div>
+        <div class="feature-card emerg reveal" style="transition-delay: 0.2s">
+          <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg></div>
+          <div class="feat-title">Emergency Medicine Request</div>
+          <p class="feat-desc">Flag a search as urgent. The system alerts the nearest pharmacies and prioritises your request immediately.</p>
+          <span class="feat-tag red">Priority Alert</span>
+        </div>
+        <div class="feature-card wide reveal" style="transition-delay: 0.3s">
+          <div class="feat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="3" y1="15" x2="21" y2="15" /><line x1="9" y1="3" x2="9" y2="21" /><line x1="15" y1="3" x2="15" y2="21" /></svg></div>
+          <div class="feat-title">Pharmacy Inventory Dashboard</div>
+          <p class="feat-desc">For pharmacy owners — manage your stock, receive orders, verify prescriptions, and view sales analytics all from one clean dashboard. No technical knowledge required.</p>
+          <span class="feat-tag">For Pharmacies</span>
+        </div>
+        <div class="feature-card reveal" style="transition-delay: 0.35s">
+          <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" /></svg></div>
+          <div class="feat-title">Prescription Upload</div>
+          <p class="feat-desc">Upload your prescription directly. The pharmacy verifies it digitally — no physical copy needed at the counter.</p>
+          <span class="feat-tag">Digital Rx</span>
+        </div>
+        <div class="feature-card reveal" style="transition-delay: 0.4s">
+          <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg></div>
+          <div class="feat-title">Smart Notifications</div>
+          <p class="feat-desc">Get alerts when your order is confirmed, ready for pickup, or out for delivery. Never miss an update.</p>
+          <span class="feat-tag">Order Alerts</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="users-section" id="users">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">Who it's for</span>
+        <h2>A Platform Built for Everyone</h2>
+        <p class="section-desc">Patients, pharmacy owners, and emergency users all have a home on PharmaConnect.</p>
+      </div>
+      <div class="users-grid">
+        <div class="user-card uc-teal reveal">
+          <div class="user-avatar ua-teal"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></div>
+          <div class="user-title">Patients</div>
+          <p class="user-desc">Find medicines fast, compare prices, and book pickups or delivery without leaving home.</p>
+          <ul class="user-perks">
+            <li><span class="perk-dot pd-teal"></span>Search 10,000+ medicines</li>
+            <li><span class="perk-dot pd-teal"></span>Live stock & price comparison</li>
+            <li><span class="perk-dot pd-teal"></span>Upload prescriptions digitally</li>
+            <li><span class="perk-dot pd-teal"></span>Real-time order tracking</li>
+          </ul>
+        </div>
+        <div class="user-card uc-amber reveal" style="transition-delay: 0.1s">
+          <div class="user-avatar ua-amber"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg></div>
+          <div class="user-title">Pharmacies</div>
+          <p class="user-desc">Go digital, reach more customers, manage inventory, and grow your business effortlessly.</p>
+          <ul class="user-perks">
+            <li><span class="perk-dot pd-amber"></span>Digital inventory management</li>
+            <li><span class="perk-dot pd-amber"></span>Receive & confirm orders online</li>
+            <li><span class="perk-dot pd-amber"></span>Prescription verification</li>
+            <li><span class="perk-dot pd-amber"></span>Sales & analytics dashboard</li>
+          </ul>
+        </div>
+        <div class="user-card uc-coral reveal" style="transition-delay: 0.2s">
+          <div class="user-avatar ua-coral"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /></svg></div>
+          <div class="user-title">Emergency Users</div>
+          <p class="user-desc">Critical medicine need? Flag it as urgent and get priority assistance from the nearest pharmacy.</p>
+          <ul class="user-perks">
+            <li><span class="perk-dot pd-coral"></span>Priority emergency flagging</li>
+            <li><span class="perk-dot pd-coral"></span>Instant pharmacy alerts</li>
+            <li><span class="perk-dot pd-coral"></span>Fastest available stock shown first</li>
+            <li><span class="perk-dot pd-coral"></span>24/7 support access</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <h2 class="reveal">Ready to Find Your Medicine Faster?</h2>
+      <p class="reveal">Join thousands of users already using PharmaConnect for smarter, faster healthcare access.</p>
+      <div class="cta-btns reveal">
+        <a href="signup.html" class="btn-white">Get Started Free</a>
+        <a href="signup.html" class="btn-outline-white">Register Your Pharmacy</a>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-logo">Pharma<span>Connect</span></div>
+      <div class="footer-links">
+        <a href="#how">About</a>
+        <a href="#features">Features</a>
+        <a href="signup.html">For Pharmacies</a>
+        <a href="#">Privacy</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="footer-copy">© 2026 PharmaConnect. All rights reserved.</div>
+    </footer>
+
+    <script>
+      // Scroll reveal functionality
+      const reveals = document.querySelectorAll(".reveal");
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("visible");
+            observer.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      reveals.forEach((el) => observer.observe(el));
+
+      // Navbar shadow on scroll
+      const nav = document.querySelector("nav");
+      window.addEventListener("scroll", () => {
+        nav.style.boxShadow = window.scrollY > 40 ? "0 4px 30px rgba(0,0,0,.08)" : "none";
+      });
+    </script>
+  </body>
+</html>
